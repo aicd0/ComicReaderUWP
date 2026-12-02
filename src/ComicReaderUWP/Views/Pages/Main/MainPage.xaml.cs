@@ -54,6 +54,7 @@ internal sealed partial class MainPage : BasePage
     private Grid? _tabContainerGrid;
     private long _tabContainerGridOpacityListenerToken = 0;
     private bool _contentPresenterLoaded = false;
+    private bool _initialFocusApplied = false;
     private bool _immersiveMode = false;
     private double _rootTabHeight = 0;
     private double _navigationBarHeight = 0;
@@ -99,6 +100,24 @@ internal sealed partial class MainPage : BasePage
             root.KeyDown += MainPage_KeyDown;
             _shortcutRoot = root;
         }
+
+        if (!_initialFocusApplied)
+        {
+            _initialFocusApplied = true;
+            DispatcherQueue.TryEnqueue(FocusInitialElement);
+        }
+    }
+
+    private void FocusInitialElement()
+    {
+        // Keep the initial focus off the navigation search box.
+        Frame? frame = GetCurrentContentFrame();
+        if (frame?.Content is Control content && content.Focus(FocusState.Programmatic))
+        {
+            return;
+        }
+
+        RootTabView.Focus(FocusState.Programmatic);
     }
 
     protected override void OnPause()
@@ -382,7 +401,7 @@ internal sealed partial class MainPage : BasePage
 
     private void MainPage_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        KeyboardShortcutModel? shortcut = KeyboardShortcutManager.GetShortcut(e.Key);
+        KeyboardShortcutModel? shortcut = KeyboardShortcutManager.GetInvokedShortcut(e.Key, XamlRoot);
         if (shortcut is null)
         {
             return;

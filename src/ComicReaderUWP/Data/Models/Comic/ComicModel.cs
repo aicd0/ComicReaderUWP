@@ -479,6 +479,48 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
         });
     }
 
+    public static Task<List<TagKey>> GetAllTags()
+    {
+        return ComicHandle.Enqueue<List<TagKey>>(() =>
+        {
+            Dictionary<long, string> categories = [];
+            {
+                var command = SelectCommand.Create(TagCategoryTable.Instance);
+                IReaderToken<long> idToken = command.PutQueryInt64(TagCategoryTable.ColumnId);
+                IReaderToken<string> nameToken = command.PutQueryString(TagCategoryTable.ColumnName);
+                using SelectCommand.IReader reader = command.Execute();
+                while (reader.Read())
+                {
+                    string name = nameToken.GetValue().Trim();
+                    if (name.Length > 0)
+                    {
+                        categories[idToken.GetValue()] = name;
+                    }
+                }
+            }
+
+            HashSet<TagKey> tags = [];
+            {
+                var command = SelectCommand.Create(TagTable.Instance);
+                IReaderToken<string> contentToken = command.PutQueryString(TagTable.ColumnContent);
+                IReaderToken<long> categoryIdToken = command.PutQueryInt64(TagTable.ColumnTagCategoryId);
+                using SelectCommand.IReader reader = command.Execute();
+                while (reader.Read())
+                {
+                    string content = contentToken.GetValue().Trim();
+                    if (content.Length == 0 || !categories.TryGetValue(categoryIdToken.GetValue(), out string? category))
+                    {
+                        continue;
+                    }
+
+                    tags.Add(new(category, content));
+                }
+            }
+
+            return [.. tags];
+        });
+    }
+
     private static Task AlterLibrary(Func<Task> func)
     {
         QueuedTask item = new(func);

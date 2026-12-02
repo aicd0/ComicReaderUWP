@@ -48,17 +48,15 @@ internal class SearchHistoryModel
         });
     }
 
-    public IEnumerable<string> Search(IEnumerable<string> keywords, int maxCount)
+    public IEnumerable<string> Search(IEnumerable<string> keywords)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxCount, nameof(maxCount));
-
         List<string> internalKeywords = [];
         foreach (string keyword in keywords)
         {
             internalKeywords.Add(keyword.ToLowerInvariant());
         }
 
-        var pq = new PriorityQueue<string, long>();
+        PriorityQueue<string, long> pq = new(Comparer<long>.Create((a, b) => b.CompareTo(a)));
         foreach (string key in _registryKey.Value.Keys)
         {
             if (!_registryKey.Value.TryGet(key, out long searchTime))
@@ -72,15 +70,12 @@ internal class SearchHistoryModel
             }
 
             pq.Enqueue(key, searchTime);
-            if (pq.Count > maxCount)
-            {
-                pq.Dequeue();
-            }
         }
 
-        return pq.UnorderedItems
-            .OrderByDescending(x => x.Priority)
-            .Select(i => i.Element);
+        while (pq.TryDequeue(out string? key, out _))
+        {
+            yield return key;
+        }
     }
 
     public void Save(string searchText)

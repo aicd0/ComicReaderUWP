@@ -42,6 +42,12 @@ internal sealed partial class EditComicInfoDialog : BaseContentDialog
         BackgroundImageField.WindowId = WindowId;
         BackgroundImageField.Changed += BackgroundImageField_Changed;
         BackgroundImageField.Initialize(ViewModel.BackgroundImageUri);
+
+        ViewModel.TagSuggestionInsertedLiveData.Observe(this, _ =>
+        {
+            TagTextBox.Focus(FocusState.Programmatic);
+            TagTextBox.SelectionStart = TagTextBox.Text.Length;
+        });
     }
 
     //
@@ -130,23 +136,7 @@ internal sealed partial class EditComicInfoDialog : BaseContentDialog
 
     private void TagDiffModeCheckBox_Click(object sender, RoutedEventArgs e)
     {
-        bool isChecked = ((CheckBox)sender).IsChecked == true;
-        ViewModel.SetTagDiffMode(isChecked);
-        if (isChecked)
-        {
-            TagIdCheckBox.IsEnabled = true;
-        }
-        else
-        {
-            TagIdCheckBox.IsChecked = false;
-            TagIdCheckBox.IsEnabled = false;
-            ViewModel.SetTagIdMode(false);
-        }
-    }
-
-    private void TagIdCheckBox_Click(object sender, RoutedEventArgs e)
-    {
-        ViewModel.SetTagIdMode(((CheckBox)sender).IsChecked == true);
+        ViewModel.SetTagDiffMode(((CheckBox)sender).IsChecked == true);
     }
 
     private void ClearReaderSettingsCheckBox_Click(object sender, RoutedEventArgs e)

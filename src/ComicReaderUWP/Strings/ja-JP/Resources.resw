@@ -990,9 +990,6 @@ $plugins</value>
   <data name="ShowInFileExplorer" xml:space="preserve">
     <value>エクスプローラーで表示</value>
   </data>
-  <data name="ShowTagId" xml:space="preserve">
-    <value>タグIDを表示</value>
-  </data>
   <data name="Shuffle" xml:space="preserve">
     <value>シャッフル</value>
   </data>

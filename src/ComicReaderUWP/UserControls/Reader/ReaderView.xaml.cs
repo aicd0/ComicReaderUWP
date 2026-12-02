@@ -1435,7 +1435,7 @@ internal partial class ReaderView : UserControl
 
     private void OnReaderPreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        KeyboardShortcutModel? shortcut = KeyboardShortcutManager.GetShortcut(e.Key);
+        KeyboardShortcutModel? shortcut = KeyboardShortcutManager.GetInvokedShortcut(e.Key, XamlRoot);
         if (shortcut is null)
         {
             return;
