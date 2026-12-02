@@ -38,17 +38,17 @@ internal sealed partial class ComicSelectionView : BaseUserControl
     public delegate void ScrollOffsetChangedEventHandler(double verticalOffset);
     public event ScrollOffsetChangedEventHandler? ScrollOffsetChanged;
 
-    public ComicFilterModel.ViewTypeEnum ItemViewType
+    public ViewTypeEnum ItemViewType
     {
-        get => (ComicFilterModel.ViewTypeEnum)GetValue(ItemViewTypeProperty);
+        get => (ViewTypeEnum)GetValue(ItemViewTypeProperty);
         set => SetValue(ItemViewTypeProperty, value);
     }
 
     public static readonly DependencyProperty ItemViewTypeProperty = DependencyProperty.Register(
         nameof(ItemViewType),
-        typeof(ComicFilterModel.ViewTypeEnum),
+        typeof(ViewTypeEnum),
         typeof(ComicSelectionView),
-        new PropertyMetadata(ComicFilterModel.ViewTypeEnum.Medium, OnItemViewTypeChanged));
+        new PropertyMetadata(ViewTypeEnum.Medium, OnItemViewTypeChanged));
 
     private static void OnItemViewTypeChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
@@ -165,13 +165,13 @@ internal sealed partial class ComicSelectionView : BaseUserControl
     {
         switch (ItemViewType)
         {
-            case ComicFilterModel.ViewTypeEnum.Large:
+            case ViewTypeEnum.Large:
                 ItemsGrid.ItemTemplate = LargeItemTemplate;
                 ItemsGrid.ItemContainerStyle = (Style)Resources["VerticalComicItemContainerStyle"];
                 ItemsGrid.DesiredWidth = (double)Application.Current.Resources["ComicItemLargeDesiredWidth"];
                 ItemsGrid.ItemHeight = (double)Application.Current.Resources["ComicItemLargeDesiredHeight"];
                 break;
-            case ComicFilterModel.ViewTypeEnum.Medium:
+            case ViewTypeEnum.Medium:
                 ItemsGrid.ItemTemplate = MediumItemTemplate;
                 ItemsGrid.ItemContainerStyle = (Style)Resources["SearchResultItemContainerExpandedStyle"];
                 ItemsGrid.DesiredWidth = (double)Application.Current.Resources["ComicItemMediumDesiredWidth"];

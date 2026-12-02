@@ -37,7 +37,7 @@ internal sealed partial class HomePage : BasePage
 
     private readonly SearchNavigationBar _searchNavigationBar;
 
-    private ComicFilterModel.ViewTypeEnum? _viewType = null;
+    private ViewTypeEnum? _viewType = null;
     private Storyboard? _headerTextBlockAnimation = null;
     private double _lastGridViewVerticalOffset = 0.0;
 

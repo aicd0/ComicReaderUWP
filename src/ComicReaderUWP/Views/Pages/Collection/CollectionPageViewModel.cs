@@ -9,11 +9,13 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using ComicReaderUWP.Common.Actions;
+using ComicReaderUWP.Common.Constants;
 using ComicReaderUWP.Common.Localization;
 using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Core.Common.Lifecycle;
 using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Common.Utils;
+using ComicReaderUWP.Data.Database;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Helpers.MenuFlyoutHelpers;
@@ -142,8 +144,8 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
 
     public string ItemCountText => StringResourceProvider.Instance.NItems.Replace("$n", ItemCount.ToString());
 
-    private ComicFilterModel.ViewTypeEnum _viewType = ComicFilterModel.ViewTypeEnum.Medium;
-    public ComicFilterModel.ViewTypeEnum ViewType
+    private ViewTypeEnum _viewType = ViewTypeEnum.Medium;
+    public ViewTypeEnum ViewType
     {
         get => _viewType;
         set
@@ -201,7 +203,8 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
 
         _searchEngine.SetResultCallback(OnSearchResult);
 
-        ViewType = ComicFilterModel.Instance.LastViewType;
+        string? viewType = AppDB.MainRegistry.CreateKey(RegistryNames.STATE).GetValue<string>(RegistryNames.StateKey.COLLECTION_VIEW_TYPE);
+        ViewType = ViewTypeEnumExt.StringToViewType(viewType);
 
         Refresh();
     }
@@ -319,7 +322,7 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
         });
     }
 
-    public void SelectViewType(ComicFilterModel.ViewTypeEnum viewType)
+    public void SelectViewType(ViewTypeEnum viewType)
     {
         if (ViewType == viewType)
         {
@@ -327,7 +330,7 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
         }
 
         ViewType = viewType;
-        ComicFilterModel.Instance.LastViewType = viewType;
+        AppDB.MainRegistry.CreateKey(RegistryNames.STATE).Set(RegistryNames.StateKey.COLLECTION_VIEW_TYPE, ViewTypeEnumExt.ViewTypeToString(viewType));
     }
 
     //

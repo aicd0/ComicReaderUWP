@@ -24,8 +24,6 @@ internal sealed partial class ReaderSettingsPanel : BaseUserControl
 {
     #region Constructor
 
-    private const string KEY_SELECTED_TAB = "SelectedReaderSettingsTab";
-
     public delegate void DataChangedEventHandler(ReaderSettingsModel data);
     public event DataChangedEventHandler? DataChanged;
 
@@ -43,7 +41,7 @@ internal sealed partial class ReaderSettingsPanel : BaseUserControl
     {
         InitializeComponent();
 
-        string selectedTab = AppDB.MainRegistry.CreateKey(RegistryNames.SETTINGS).GetValueOrDefault(KEY_SELECTED_TAB, string.Empty);
+        string selectedTab = AppDB.MainRegistry.CreateKey(RegistryNames.STATE).GetValueOrDefault(RegistryNames.StateKey.SELECTED_READER_SETTINGS_TAB, string.Empty);
         SettingsTabSelectorBar.SelectedItem = selectedTab switch
         {
             "ImageProcessing" => SelectorBarItem2,
@@ -119,7 +117,7 @@ internal sealed partial class ReaderSettingsPanel : BaseUserControl
             ImageProcessingSettingsGrid.Visibility = Visibility.Visible;
         }
 
-        AppDB.MainRegistry.CreateKey(RegistryNames.SETTINGS).Set(KEY_SELECTED_TAB, selectedTabKey);
+        AppDB.MainRegistry.CreateKey(RegistryNames.STATE).Set(RegistryNames.StateKey.SELECTED_READER_SETTINGS_TAB, selectedTabKey);
     }
 
     #endregion

@@ -22,12 +22,10 @@ internal static class RegistryNames
 
     public static class StateKey
     {
+        public const string COLLECTION_VIEW_TYPE = "CollectionViewType";
         public const string LOG_STARTED = "LogStarted";
-    }
-
-    public static class SettingsKey
-    {
         public const string READER_OVERLAY_PINNED = "ReaderOverlayPinned";
+        public const string SELECTED_READER_SETTINGS_TAB = "SelectedReaderSettingsTab";
         public const string SHOW_INSTALL_PLUGIN_WARNING = "ShowInstallPluginWarning";
     }
 }

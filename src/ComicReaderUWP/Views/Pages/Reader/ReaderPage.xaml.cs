@@ -110,7 +110,7 @@ internal sealed partial class ReaderPage : BasePage
         }
 
         {
-            bool pinned = AppDB.MainRegistry.CreateKey(RegistryNames.SETTINGS).GetValueOrDefault(RegistryNames.SettingsKey.READER_OVERLAY_PINNED, false);
+            bool pinned = AppDB.MainRegistry.CreateKey(RegistryNames.STATE).GetValueOrDefault(RegistryNames.StateKey.READER_OVERLAY_PINNED, false);
             ViewModel.SetPinned(pinned);
             UpdatePinRelatedUI();
         }
@@ -627,7 +627,7 @@ internal sealed partial class ReaderPage : BasePage
 
         UpdatePinRelatedUI();
 
-        AppDB.MainRegistry.CreateKey(RegistryNames.SETTINGS).Set(RegistryNames.SettingsKey.READER_OVERLAY_PINNED, ViewModel.IsPinned);
+        AppDB.MainRegistry.CreateKey(RegistryNames.STATE).Set(RegistryNames.StateKey.READER_OVERLAY_PINNED, ViewModel.IsPinned);
     }
 
     private void FullscreenButton_Click(object sender, RoutedEventArgs e)
