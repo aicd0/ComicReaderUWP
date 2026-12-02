@@ -16,8 +16,6 @@ namespace ComicReaderUWP.Data.Models.Misc;
 
 class ComicFilterModel : JsonDatabase<ComicFilterModel.JsonModel>
 {
-    public const string VIEW_TYPE_LARGE = "Large";
-    public const string VIEW_TYPE_MEDIUM = "Medium";
     public const string FUNCTION_TYPE_NONE = "None";
     public const string FUNCTION_TYPE_ITEM_COUNT = "ItemCount";
     public const string FUNCTION_TYPE_MAX = "Max";
@@ -152,7 +150,7 @@ class ComicFilterModel : JsonDatabase<ComicFilterModel.JsonModel>
                 GroupSortingFunction = FunctionTypeToString(GroupSortingFunction),
                 GroupSortingProperty = GroupSortingProperty?.ToJson(),
                 CollapsedGroups = [.. CollapsedGroups],
-                ViewType = ViewTypeToString(ViewType),
+                ViewType = ViewTypeEnumExt.ViewTypeToString(ViewType),
                 IncludeHiddenComics = IncludeHiddenComics,
                 IncludeCollectionComics = IncludeCollectionComics,
                 SaveViewSettings = SaveViewSettings,
@@ -182,7 +180,7 @@ class ComicFilterModel : JsonDatabase<ComicFilterModel.JsonModel>
                 GroupSortingProperty = ComicPropertyModel.FromSortJson(model.GroupSortingProperty),
                 CollapsedGroups = (model.CollapsedGroups ?? []).Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).ToFrozenSet(),
                 ViewType = string.IsNullOrEmpty(model.ViewType) ?
-                    defaultModel.ViewType : StringToViewType(model.ViewType),
+                    defaultModel.ViewType : ViewTypeEnumExt.StringToViewType(model.ViewType),
                 IncludeHiddenComics = model.IncludeHiddenComics ?? defaultModel.IncludeHiddenComics,
                 IncludeCollectionComics = model.IncludeCollectionComics ?? defaultModel.IncludeCollectionComics,
                 SaveViewSettings = model.SaveViewSettings ?? defaultModel.SaveViewSettings,
@@ -198,26 +196,6 @@ class ComicFilterModel : JsonDatabase<ComicFilterModel.JsonModel>
             {
                 Name = StringResourceProvider.Instance.Default,
                 Modified = false,
-            };
-        }
-
-        private static string ViewTypeToString(ViewTypeEnum value)
-        {
-            return value switch
-            {
-                ViewTypeEnum.Large => VIEW_TYPE_LARGE,
-                ViewTypeEnum.Medium => VIEW_TYPE_MEDIUM,
-                _ => VIEW_TYPE_LARGE,
-            };
-        }
-
-        private static ViewTypeEnum StringToViewType(string value)
-        {
-            return value switch
-            {
-                VIEW_TYPE_LARGE => ViewTypeEnum.Large,
-                VIEW_TYPE_MEDIUM => ViewTypeEnum.Medium,
-                _ => ViewTypeEnum.Large,
             };
         }
 
@@ -280,12 +258,6 @@ class ComicFilterModel : JsonDatabase<ComicFilterModel.JsonModel>
         Descending,
         Shuffle,
         ShuffleStable,
-    }
-
-    public enum ViewTypeEnum
-    {
-        Large,
-        Medium,
     }
 
     public enum FunctionTypeEnum

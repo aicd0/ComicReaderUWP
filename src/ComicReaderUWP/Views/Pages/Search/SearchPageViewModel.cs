@@ -46,8 +46,8 @@ internal partial class SearchPageViewModel : INotifyPropertyChanged
         }
     }
 
-    private ComicFilterModel.ViewTypeEnum _viewType = ComicFilterModel.ViewTypeEnum.Medium;
-    public ComicFilterModel.ViewTypeEnum ViewType
+    private ViewTypeEnum _viewType = ViewTypeEnum.Medium;
+    public ViewTypeEnum ViewType
     {
         get => _viewType;
         set
@@ -126,7 +126,7 @@ internal partial class SearchPageViewModel : INotifyPropertyChanged
         Refresh();
     }
 
-    public void SelectViewType(ComicFilterModel.ViewTypeEnum viewType)
+    public void SelectViewType(ViewTypeEnum viewType)
     {
         if (ViewType == viewType)
         {

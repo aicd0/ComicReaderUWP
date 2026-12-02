@@ -47,7 +47,7 @@ internal partial class HomePageViewModel : INotifyPropertyChanged
     public readonly MutableLiveData<string> UrlLiveData = new();
     public readonly MutableLiveData<FilterModel> FilterLiveData = new();
     public readonly MutableLiveData<bool> GroupingEnabledLiveData = new();
-    public readonly MutableLiveData<ComicFilterModel.ViewTypeEnum> ViewTypeLiveData = new();
+    public readonly MutableLiveData<ViewTypeEnum> ViewTypeLiveData = new();
 
     public List<ComicItemViewModel> UngroupedComicItems { get; private set; } = [];
     public List<ComicGroupViewModel> GroupedComicItems { get; private set; } = [];
@@ -248,7 +248,7 @@ internal partial class HomePageViewModel : INotifyPropertyChanged
     // Filters
     //
 
-    public void SelectViewType(ComicFilterModel.ViewTypeEnum viewType)
+    public void SelectViewType(ViewTypeEnum viewType)
     {
         _sharedDispatcher.Submit(() =>
         {

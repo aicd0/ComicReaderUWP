@@ -15,25 +15,25 @@ namespace ComicReaderUWP.UserControls.Misc;
 
 internal sealed partial class ViewTypeSelector : BaseUserControl
 {
-    public delegate void ViewTypeChangedEventHandler(ComicFilterModel.ViewTypeEnum viewType);
+    public delegate void ViewTypeChangedEventHandler(ViewTypeEnum viewType);
     public event ViewTypeChangedEventHandler? ViewTypeChanged;
 
-    private static readonly List<ComicFilterModel.ViewTypeEnum> _viewTypes = [
-        ComicFilterModel.ViewTypeEnum.Large,
-        ComicFilterModel.ViewTypeEnum.Medium,
+    private static readonly List<ViewTypeEnum> _viewTypes = [
+        ViewTypeEnum.Large,
+        ViewTypeEnum.Medium,
     ];
 
-    public ComicFilterModel.ViewTypeEnum SelectedViewType
+    public ViewTypeEnum SelectedViewType
     {
-        get => (ComicFilterModel.ViewTypeEnum)GetValue(SelectedViewTypeProperty);
+        get => (ViewTypeEnum)GetValue(SelectedViewTypeProperty);
         set => SetValue(SelectedViewTypeProperty, value);
     }
 
     public static readonly DependencyProperty SelectedViewTypeProperty = DependencyProperty.Register(
         nameof(SelectedViewType),
-        typeof(ComicFilterModel.ViewTypeEnum),
+        typeof(ViewTypeEnum),
         typeof(ViewTypeSelector),
-        new PropertyMetadata(ComicFilterModel.ViewTypeEnum.Medium));
+        new PropertyMetadata(ViewTypeEnum.Medium));
 
     public ViewTypeSelector()
     {
@@ -50,25 +50,25 @@ internal sealed partial class ViewTypeSelector : BaseUserControl
     private void RebuildItems(MenuFlyout flyout)
     {
         flyout.Items.Clear();
-        foreach (ComicFilterModel.ViewTypeEnum viewType in _viewTypes)
+        foreach (ViewTypeEnum viewType in _viewTypes)
         {
             var item = new ToggleMenuFlyoutItem
             {
                 Text = ViewTypeToDisplayName(viewType),
                 IsChecked = viewType == SelectedViewType,
             };
-            ComicFilterModel.ViewTypeEnum selected = viewType;
+            ViewTypeEnum selected = viewType;
             item.Click += (sender, args) => ViewTypeChanged?.Invoke(selected);
             flyout.Items.Add(item);
         }
     }
 
-    private static string ViewTypeToDisplayName(ComicFilterModel.ViewTypeEnum viewType)
+    private static string ViewTypeToDisplayName(ViewTypeEnum viewType)
     {
         return viewType switch
         {
-            ComicFilterModel.ViewTypeEnum.Large => StringResourceProvider.Instance.ViewTypeLarge,
-            ComicFilterModel.ViewTypeEnum.Medium => StringResourceProvider.Instance.ViewTypeMedium,
+            ViewTypeEnum.Large => StringResourceProvider.Instance.ViewTypeLarge,
+            ViewTypeEnum.Medium => StringResourceProvider.Instance.ViewTypeMedium,
             _ => "Unknown"
         };
     }
