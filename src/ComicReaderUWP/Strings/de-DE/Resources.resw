@@ -990,9 +990,6 @@ Im abgesicherten Modus starten?</value>
   <data name="ShowInFileExplorer" xml:space="preserve">
     <value>Im Datei-Explorer anzeigen</value>
   </data>
-  <data name="ShowTagId" xml:space="preserve">
-    <value>Tag-ID anzeigen</value>
-  </data>
   <data name="Shuffle" xml:space="preserve">
     <value>Zufall</value>
   </data>

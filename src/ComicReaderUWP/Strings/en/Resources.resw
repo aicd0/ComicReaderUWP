@@ -990,9 +990,6 @@ Start in Safe Mode?</value>
   <data name="ShowInFileExplorer" xml:space="preserve">
     <value>Show in File Explorer</value>
   </data>
-  <data name="ShowTagId" xml:space="preserve">
-    <value>Show tag ID</value>
-  </data>
   <data name="Shuffle" xml:space="preserve">
     <value>Shuffle</value>
   </data>

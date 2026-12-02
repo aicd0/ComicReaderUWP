@@ -174,10 +174,11 @@
                         Grid.Column="0"
                         GotFocus="NewTagsAutoSuggestBox_GotFocus"
                         IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}"
+                        ItemsSource="{x:Bind ViewModel.TagSuggestions, Mode=OneWay}"
                         PlaceholderText="{x:Bind StringResource.EnterNewTags}"
                         QuerySubmitted="NewTagsAutoSuggestBox_QuerySubmitted"
-                        SuggestionChosen="NewTagsAutoSuggestBox_SuggestionChosen"
-                        TextChanged="NewTagsAutoSuggestBox_TextChanged" />
+                        TextChanged="NewTagsAutoSuggestBox_TextChanged"
+                        UpdateTextOnSelect="False" />
                     <Button
                         Grid.Column="1"
                         Margin="4,0,0,0"

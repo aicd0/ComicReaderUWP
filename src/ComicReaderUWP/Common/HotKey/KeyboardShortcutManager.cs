@@ -10,6 +10,9 @@ using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Models.Misc;
 
 using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 using Windows.System;
 using Windows.UI.Core;
@@ -37,31 +40,14 @@ internal static class KeyboardShortcutManager
         return GetCachedShortcuts();
     }
 
-    public static IReadOnlyList<KeyboardShortcutModel> GetShortcuts(string action)
-    {
-        List<KeyboardShortcutModel> shortcuts = [];
-        foreach (KeyboardShortcutModel shortcut in GetCachedShortcuts())
-        {
-            if (shortcut.Action == action)
-            {
-                shortcuts.Add(shortcut);
-            }
-        }
-
-        foreach (KeyboardShortcutModel shortcut in KeyboardShortcutActions.InternalShortcuts)
-        {
-            if (shortcut.Action == action)
-            {
-                shortcuts.Add(shortcut);
-            }
-        }
-
-        return shortcuts;
-    }
-
-    public static KeyboardShortcutModel? GetShortcut(VirtualKey key)
+    public static KeyboardShortcutModel? GetInvokedShortcut(VirtualKey key, XamlRoot? xamlRoot)
     {
         VirtualKeyModifiers modifiers = GetCurrentModifiers();
+        if ((modifiers == VirtualKeyModifiers.None || modifiers == VirtualKeyModifiers.Shift) && IsTextInputFocused(xamlRoot))
+        {
+            return null;
+        }
+
         foreach (KeyboardShortcutModel shortcut in GetCachedShortcuts())
         {
             if (shortcut.Key == key && shortcut.Modifiers == modifiers)
@@ -198,6 +184,28 @@ internal static class KeyboardShortcutManager
         return false;
     }
 
+    private static IReadOnlyList<KeyboardShortcutModel> GetShortcuts(string action)
+    {
+        List<KeyboardShortcutModel> shortcuts = [];
+        foreach (KeyboardShortcutModel shortcut in GetCachedShortcuts())
+        {
+            if (shortcut.Action == action)
+            {
+                shortcuts.Add(shortcut);
+            }
+        }
+
+        foreach (KeyboardShortcutModel shortcut in KeyboardShortcutActions.InternalShortcuts)
+        {
+            if (shortcut.Action == action)
+            {
+                shortcuts.Add(shortcut);
+            }
+        }
+
+        return shortcuts;
+    }
+
     private static List<KeyboardShortcutModel> GetCachedShortcuts()
     {
         return sCachedShortcuts ??= AppSettingsModel.KeyboardShortcuts;
@@ -211,6 +219,17 @@ internal static class KeyboardShortcutManager
     private static bool AreScopesRelated(string scopeA, string scopeB)
     {
         return scopeA == scopeB || scopeA.StartsWith(scopeB + "/", StringComparison.Ordinal) || scopeB.StartsWith(scopeA + "/", StringComparison.Ordinal);
+    }
+
+    private static bool IsTextInputFocused(XamlRoot? xamlRoot)
+    {
+        if (xamlRoot is null)
+        {
+            return false;
+        }
+
+        object? focusedElement = FocusManager.GetFocusedElement(xamlRoot);
+        return focusedElement is TextBox or RichEditBox or PasswordBox or AutoSuggestBox;
     }
 
     private static bool IsKeyDown(VirtualKey key)

@@ -7,13 +7,11 @@ using System.Text.RegularExpressions;
 
 using ComicReaderUWP.Common.BaseUI;
 using ComicReaderUWP.Common.Constants;
-using ComicReaderUWP.Common.Localization;
 using ComicReaderUWP.Common.Misc;
 using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Models.Comic;
-using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Data.Models.Playback;
 using ComicReaderUWP.Helpers.MenuFlyoutHelpers;
 using ComicReaderUWP.Views.Dialogs.EditComicInfo;
@@ -211,55 +209,31 @@ internal sealed partial class ComicInfoPage : BasePage
     // New tags
     //
 
-    private readonly Lazy<SearchHistoryModel> _tagHistoryModel = new(() =>
-    {
-        return SearchHistoryModel.Get("NewTags");
-    });
-
     private void NewTagsAutoSuggestBox_GotFocus(object sender, RoutedEventArgs e)
     {
-        var autoSuggestBox = (AutoSuggestBox)sender;
-        autoSuggestBox.ItemsSource = SearchTagHistory(autoSuggestBox.Text);
+        ViewModel.UpdateTagSuggestions(((AutoSuggestBox)sender).Text);
     }
 
     private void NewTagsAutoSuggestBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        string text = sender.Text.Trim();
-        sender.Text = string.Empty;
-        if (ViewModel.AddNewTags(text))
-        {
-            _tagHistoryModel.Value.Save(text);
-        }
-    }
+        string text = (args.ChosenSuggestion?.ToString() ?? sender.Text).Trim();
+        ViewModel.AddNewTags(text);
 
-    private void NewTagsAutoSuggestBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
-    {
-        string text = args.SelectedItem.ToString() ?? string.Empty;
         sender.Text = string.Empty;
-        if (ViewModel.AddNewTags(text))
-        {
-            _tagHistoryModel.Value.Save(text);
-        }
+        sender.IsSuggestionListOpen = false;
     }
 
     private void NewTagsAutoSuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
         {
-            sender.ItemsSource = SearchTagHistory(sender.Text);
+            ViewModel.UpdateTagSuggestions(sender.Text);
         }
     }
 
     private void NewTagTipButton_Click(object sender, RoutedEventArgs e)
     {
         CoroutineUtils.Run(() => ThirdPartyLauncher.OpenDocument("NewTagsHelp.html"));
-    }
-
-    private List<string> SearchTagHistory(string query)
-    {
-        char[] seperators = [.. LocalizationUtils.Colons, .. LocalizationUtils.Commas];
-        string[] keywords = query.Split(seperators, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        return [.. _tagHistoryModel.Value.Search(keywords, 10)];
     }
 
     //

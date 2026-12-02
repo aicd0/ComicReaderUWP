@@ -6,14 +6,17 @@
     xmlns:chooseImage="using:ComicReaderUWP.UserControls.ChooseImage"
     xmlns:controls="using:ComicReaderUWP.UserControls.Misc"
     xmlns:converters="using:ComicReaderUWP.Converters"
+    xmlns:cwc="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:vm="using:ComicReaderUWP.ViewModels"
     Title="{x:Bind ViewModel.Title, Mode=OneWay}"
     mc:Ignorable="d">
 
     <base:BaseContentDialog.Resources>
         <ResourceDictionary>
+            <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <converters:BooleanToVisibilityNegationConverter x:Key="BooleanToVisibilityNegationConverter" />
 
             <Style x:Key="FieldNameTextBlockStyle" TargetType="TextBlock">
@@ -172,30 +175,36 @@
                             </Button.Content>
                         </Button>
                     </StackPanel>
-                    <TextBox
+                    <StackPanel
                         Grid.Row="11"
                         Grid.Column="2"
-                        AcceptsReturn="True"
-                        Text="{x:Bind ViewModel.Tags, Mode=OneWay}"
-                        TextChanged="TagTextBox_TextChanged"
-                        TextWrapping="Wrap" />
-                    <StackPanel
-                        Grid.Row="12"
-                        Grid.Column="2"
-                        Margin="0,4,0,0"
-                        Orientation="Horizontal">
+                        Orientation="Vertical">
+                        <TextBox
+                            x:Name="TagTextBox"
+                            AcceptsReturn="True"
+                            Text="{x:Bind ViewModel.Tags, Mode=OneWay}"
+                            TextChanged="TagTextBox_TextChanged"
+                            TextWrapping="Wrap" />
                         <CheckBox
                             MinWidth="0"
+                            Margin="0,4,0,0"
                             Click="TagDiffModeCheckBox_Click"
                             Content="{x:Bind StringResource.DiffMode}"
                             IsChecked="True" />
-                        <CheckBox
-                            x:Name="TagIdCheckBox"
-                            MinWidth="0"
-                            Margin="12,0,0,0"
-                            Click="TagIdCheckBox_Click"
-                            Content="{x:Bind StringResource.ShowTagId}"
-                            IsChecked="False" />
+                        <muxc:ItemsRepeater
+                            MaxHeight="120"
+                            Margin="0,4,0,0"
+                            ItemsSource="{x:Bind ViewModel.TagSuggestions, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.HasTagSuggestions, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
+                            <muxc:ItemsRepeater.Layout>
+                                <cwc:WrapLayout HorizontalSpacing="4" VerticalSpacing="4" />
+                            </muxc:ItemsRepeater.Layout>
+                            <muxc:ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TagViewModel">
+                                    <controls:TagButton DataContext="{x:Bind}" />
+                                </DataTemplate>
+                            </muxc:ItemsRepeater.ItemTemplate>
+                        </muxc:ItemsRepeater>
                     </StackPanel>
 
                     <TextBlock
