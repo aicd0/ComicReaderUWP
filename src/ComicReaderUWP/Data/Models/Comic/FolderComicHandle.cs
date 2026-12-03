@@ -204,7 +204,7 @@ internal partial class FolderComicHandle : ComicHandle
 
             public ImageLoaderSchedulerGroup PreferredSchedulerGroup => ImageLoaderSchedulerGroup.FromPath(Uri);
 
-            public ImageCacheValidationMode CacheValidationMode => ImageCacheValidationMode.Synchronized;
+            public ImageCacheValidationMode CacheValidationMode => ImageCacheValidationMode.Deferred;
 
             public Task<IImageConnection?> Open()
             {
