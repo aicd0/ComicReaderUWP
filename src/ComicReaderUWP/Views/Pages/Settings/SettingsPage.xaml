@@ -204,7 +204,7 @@
                     </RichTextBlock>
 
                     <!--  Debug information  -->
-                    <StackPanel Orientation="Vertical" Visibility="{x:Bind ViewModel.Shared.DebugMode, Mode=OneWay}">
+                    <StackPanel Orientation="Vertical" Visibility="{x:Bind ViewModel.Shared.DeveloperMode, Mode=OneWay}">
                         <TextBlock x:Uid="DebugInformation" Style="{StaticResource SettingsPageSubTitleTextBlock}" />
                         <TextBlock
                             x:Name="TbDebugInformation"

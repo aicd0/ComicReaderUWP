@@ -57,7 +57,7 @@
             Margin="0,8,0,0"
             Text="{x:Bind StringResource.DeveloperMode}"
             TextWrapping="Wrap" />
-        <ToggleSwitch IsOn="{x:Bind ViewModel.DeveloperMode, Mode=OneWay}" Toggled="DeveloperModeToggleSwitch_Toggled" />
+        <ToggleSwitch IsOn="{x:Bind ViewModel.Shared.DeveloperMode, Mode=OneWay}" Toggled="DeveloperModeToggleSwitch_Toggled" />
         <Rectangle
             Height="1"
             Margin="0,16"
