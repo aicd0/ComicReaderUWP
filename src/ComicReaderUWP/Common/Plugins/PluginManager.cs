@@ -257,7 +257,7 @@ internal partial class PluginManager
         string pluginFileName = Path.GetFileNameWithoutExtension(pluginFile);
         string extractDir = Path.Combine(StorageLocation.LocalCacheFolderPath, "Plugins", pluginFileName);
 
-        string sourceVersion = FileUtils.GetFileSignature(pluginFile);
+        string? sourceVersion = FileUtils.GetFileSignature(pluginFile);
         if (string.IsNullOrEmpty(sourceVersion))
         {
             Logger.E(TAG, $"Failed to calculate signature for plugin '{pluginFile}'");

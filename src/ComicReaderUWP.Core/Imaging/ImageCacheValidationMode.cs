@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 namespace ComicReaderUWP.Core.Imaging;
@@ -15,7 +15,8 @@ public enum ImageCacheValidationMode
 
     /// <summary>
     /// Checked before the cache is used, so a caller waits for the file to be read and an edited file is drawn again
-    /// rather than shown as it was.
+    /// rather than shown as it was. A file that cannot be read at all is not treated as edited: the cache is used, and
+    /// the check is made again the next time the file can be read.
     /// </summary>
     Synchronized,
 

@@ -216,8 +216,8 @@ internal static class ArchiveCacheManager
 
     private static string? ComputeKey(string basePath, string subPath)
     {
-        string signature = FileUtils.GetFileSignature(basePath);
-        if (signature.Length == 0)
+        string? signature = FileUtils.GetFileSignature(basePath);
+        if (string.IsNullOrEmpty(signature))
         {
             return null;
         }

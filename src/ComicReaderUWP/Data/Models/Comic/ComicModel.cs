@@ -1235,27 +1235,27 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
     // Comic Connection
     //
 
-    public async Task<OperationResult<ComicConnection>> OpenComic()
+    public async Task<OperationResult<IComicConnection>> OpenComic()
     {
         OperationResult<BaseComicConnection> connectionErr = await _internalModel.OpenComicConnection();
         if (!connectionErr.IsSuccessful)
         {
-            return OperationResultExt<ComicConnection>.Failure(connectionErr);
+            return OperationResultExt<IComicConnection>.Failure(connectionErr);
         }
 
-        BaseComicConnection connection = connectionErr.Result;
+        IComicConnection connection = connectionErr.Result;
 
         OperationResult innerErr = await InitializeConnection(connection);
         if (!innerErr.IsSuccessful)
         {
             connection.Dispose();
-            return OperationResultExt<ComicConnection>.Failure(innerErr);
+            return OperationResultExt<IComicConnection>.Failure(innerErr);
         }
 
-        return OperationResultExt<ComicConnection>.Success(new ComicConnection(connection));
+        return OperationResultExt<IComicConnection>.Success(connection);
     }
 
-    private async Task<OperationResult> InitializeConnection(BaseComicConnection connection)
+    private async Task<OperationResult> InitializeConnection(IComicConnection connection)
     {
         bool needFlushExt = false;
 
@@ -1415,7 +1415,7 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
 
     async Task<SDK.Plugins.Comic.IComicConnection?> SDK.Plugins.Comic.IComicModel.Open()
     {
-        OperationResult<ComicConnection> connectionErr = await OpenComic();
+        OperationResult<IComicConnection> connectionErr = await OpenComic();
         if (!connectionErr.IsSuccessful)
         {
             return null;
@@ -1457,14 +1457,9 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
             return connection.GetImageName(index);
         }
 
-        public string GetImageSignature(int index)
+        public SDK.Plugins.Common.IImageSource? GetImage(int index)
         {
-            return connection.GetImageSignature(index);
-        }
-
-        public Task<Stream?> OpenImageStream(int index)
-        {
-            return connection.OpenImageStream(index);
+            return connection.GetImage(index) is { } source ? new PluginImageSource(source) : null;
         }
     }
 

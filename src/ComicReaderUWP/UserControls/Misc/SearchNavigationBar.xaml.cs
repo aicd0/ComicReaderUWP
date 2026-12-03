@@ -3,11 +3,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 using ComicReaderUWP.Common.BaseUI;
+using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Models.Misc;
 
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -19,18 +20,14 @@ internal sealed partial class SearchNavigationBar : BaseUserControl
     private const int SUGGESTION_UPDATE_DELAY_MILLISECONDS = 200;
 
     private readonly SearchHistoryModel _searchHistory = SearchHistoryModel.Get("Search");
-    private readonly DispatcherQueueTimer _suggestionTimer;
 
     private bool _hasFocus = false;
+    private bool _suggestionUpdateScheduled = false;
+    private long _lastSuggestionUpdateTick = 0;
 
     public SearchNavigationBar()
     {
         InitializeComponent();
-
-        _suggestionTimer = DispatcherQueue.CreateTimer();
-        _suggestionTimer.Interval = TimeSpan.FromMilliseconds(SUGGESTION_UPDATE_DELAY_MILLISECONDS);
-        _suggestionTimer.IsRepeating = false;
-        _suggestionTimer.Tick += SuggestionTimer_Tick;
     }
 
     public delegate void SearchTextChangedEventHandler(string text);
@@ -54,7 +51,7 @@ internal sealed partial class SearchNavigationBar : BaseUserControl
     {
         _hasFocus = true;
         UpdateUI();
-        UpdateSuggestions(SearchBox.Text);
+        RequestSuggestionUpdate();
     }
 
     private void SearchBox_LostFocus(object sender, RoutedEventArgs e)
@@ -69,8 +66,7 @@ internal sealed partial class SearchNavigationBar : BaseUserControl
 
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
         {
-            _suggestionTimer.Stop();
-            _suggestionTimer.Start();
+            RequestSuggestionUpdate();
         }
 
         SearchTextChange?.Invoke(sender.Text);
@@ -88,15 +84,35 @@ internal sealed partial class SearchNavigationBar : BaseUserControl
         SearchTextSubmitted?.Invoke(args.QueryText);
     }
 
-    private void SuggestionTimer_Tick(DispatcherQueueTimer sender, object args)
+    private void RequestSuggestionUpdate()
     {
-        sender.Stop();
-        UpdateSuggestions(SearchBox.Text);
+        if (_suggestionUpdateScheduled)
+        {
+            return;
+        }
+
+        long elapsed = Environment.TickCount64 - _lastSuggestionUpdateTick;
+        int remaining = SUGGESTION_UPDATE_DELAY_MILLISECONDS - (int)elapsed;
+        if (remaining <= 0)
+        {
+            UpdateSuggestions();
+            return;
+        }
+
+        _suggestionUpdateScheduled = true;
+        CoroutineUtils.Run(async () =>
+        {
+            await Task.Delay(remaining);
+            _suggestionUpdateScheduled = false;
+            UpdateSuggestions();
+        });
     }
 
-    private void UpdateSuggestions(string text)
+    private void UpdateSuggestions()
     {
-        text = text.Trim();
+        _lastSuggestionUpdateTick = Environment.TickCount64;
+
+        string text = SearchBox.Text.Trim();
         string[] keywords = text.Length == 0 ? [] : text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         List<string> suggestions = [];
         foreach (string suggestion in _searchHistory.Search(keywords))

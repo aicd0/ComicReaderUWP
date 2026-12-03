@@ -342,15 +342,14 @@ public partial class App : Application
             if (comic is not null)
             {
                 double page = -1.0;
-                OperationResult<ComicConnection> connectionErr = await comic.OpenComic();
+                OperationResult<IComicConnection> connectionErr = await comic.OpenComic();
                 if (connectionErr.IsSuccessful)
                 {
-                    using ComicConnection? connection = connectionErr.Result;
+                    using IComicConnection? connection = connectionErr.Result;
                     int imageCount = connection.ImageCount;
                     for (int i = 0; i < imageCount; i++)
                     {
-                        string imagePath = connection.GetImagePath(i);
-                        if (PathUtils.IsPathEquivalent(imagePath, targetFilePath))
+                        if (connection.GetImage(i) is { } image && PathUtils.IsPathEquivalent(image.Uri, targetFilePath))
                         {
                             page = i + 1;
                             break;

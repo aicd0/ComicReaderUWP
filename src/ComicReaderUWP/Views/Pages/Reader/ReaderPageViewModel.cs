@@ -65,7 +65,7 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
     private ComicModel? _comic;
     private LoadComicArgs? _pendingComic;
     private bool _isLoading = false;
-    private ComicConnection? _comicConnection;
+    private IComicConnection? _comicConnection;
     private readonly List<ReaderPreviewImageViewModel> _selectedPreviewImages = [];
     private bool? _isFavorite = null;
 
@@ -286,7 +286,7 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
     public async Task<IReadOnlyList<string>> GetImageDescriptions(IEnumerable<int> pageIndices)
     {
         ComicModel? comic = _comic;
-        ComicConnection? comicConnection = _comicConnection;
+        IComicConnection? comicConnection = _comicConnection;
         if (comic is null || comicConnection is null)
         {
             return [];
@@ -305,8 +305,13 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
         List<string> imageDescriptions = [];
         foreach (int pageIndex in pageIndicesList)
         {
+            IImageSource? imageSource = comicConnection.GetImage(pageIndex);
+            if (imageSource is null)
+            {
+                continue;
+            }
+
             string imageName = comicConnection.GetImageName(pageIndex);
-            var imageSource = new ComicImageSource(comic, pageIndex, comicConnection);
             ImageMeta? imageMeta = await ImageLoader.LoadImageMeta(imageSource, new()
             {
                 Priority = ImageLoadingPriority.READER_IMAGE,
@@ -789,7 +794,7 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
         UpdateFavoriteStatusInternal(comic);
 
         // Open new comic
-        OperationResult<ComicConnection> connectionErr = await comic.OpenComic();
+        OperationResult<IComicConnection> connectionErr = await comic.OpenComic();
         if (!connectionErr.IsSuccessful)
         {
             ReaderStatusLiveData.Emit(new()
@@ -800,7 +805,7 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
             return;
         }
 
-        ComicConnection connection = connectionErr.Result;
+        IComicConnection connection = connectionErr.Result;
         _comicConnection = connection;
         ReaderStatusLiveData.Emit(new() { Status = ReaderPage.ReaderStatusEnum.Loading });
 
@@ -818,7 +823,7 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
         List<IImageSource> images = new(imageCount);
         for (int i = 0; i < imageCount; ++i)
         {
-            images.Add(new ComicImageSource(comic, i, connection));
+            images.Add(connection.GetImage(i) ?? EmptyImageSource.Instance);
         }
 
         // Load preview images

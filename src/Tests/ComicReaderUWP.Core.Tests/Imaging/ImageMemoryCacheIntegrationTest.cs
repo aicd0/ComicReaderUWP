@@ -66,6 +66,8 @@ public class ImageMemoryCacheIntegrationTest
 
             public string Fingerprint => "fake-fingerprint";
 
+            public bool IsVector => false;
+
             public void Dispose()
             {
             }
