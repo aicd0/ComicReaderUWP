@@ -179,7 +179,7 @@ internal class ReaderSettingsModel
     public int AutoScrollSpeed { get; set; } = 0;
     public ImageRotationEnum ImageRotation { get; set; } = ImageRotationEnum.None;
     public bool ImageFlip { get; set; } = false;
-    public int AntiAliasingFilterPercentage { get; set; } = 0;
+    public int AntiAliasingFilterPercentage { get; set; } = 100;
     public int BrightnessPercentage { get; set; } = 50;
     public int ContrastPercentage { get; set; } = 50;
     public int SaturationPercentage { get; set; } = 100;
