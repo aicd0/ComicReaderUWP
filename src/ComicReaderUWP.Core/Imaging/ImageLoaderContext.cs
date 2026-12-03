@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using ComicReaderUWP.Core.Common.DebugTools;
@@ -29,14 +29,18 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
             return false;
         }
 
+        if (string.IsNullOrEmpty(fingerprint))
+        {
+            return true;
+        }
+
         string metaFingerprint = record.GetExt(ImageCacheExt.IMAGE_META_FINGERPRINT) ?? string.Empty;
-        return fingerprint is null || metaFingerprint == fingerprint;
+        return metaFingerprint == fingerprint;
     }
 
-    internal static void SaveImageMetaToCacheRecord(ImageCacheDatabase.CacheRecord record, string sourceFingerprint, ImageMeta meta)
+    internal static void SaveImageMetaToCacheRecord(ImageCacheDatabase.CacheRecord record, string? sourceFingerprint, ImageMeta meta)
     {
         record.PutExt(ImageCacheExt.IMAGE_META_VERSION, IMAGE_META_VERSION.ToString());
-        record.PutExt(ImageCacheExt.IMAGE_META_FINGERPRINT, sourceFingerprint);
         record.PutExt(ImageCacheExt.IMAGE_META_WIDTH, meta.Width.ToString());
         record.PutExt(ImageCacheExt.IMAGE_META_HEIGHT, meta.Height.ToString());
         record.PutExt(ImageCacheExt.IMAGE_META_DPI_X, meta.DpiX.ToString());
@@ -45,6 +49,11 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
         record.PutExt(ImageCacheExt.IMAGE_META_DECODER_NAME, meta.Format);
         record.PutExt(ImageCacheExt.IMAGE_META_SIZE, meta.Size.ToString());
         record.PutExt(ImageCacheExt.IMAGE_META_FRAME_COUNT, meta.FrameCount.ToString());
+
+        if (!string.IsNullOrEmpty(sourceFingerprint))
+        {
+            record.PutExt(ImageCacheExt.IMAGE_META_FINGERPRINT, sourceFingerprint);
+        }
     }
 
     private static async Task<ImageMeta?> DecodeImageMeta(Stream stream)
@@ -115,6 +124,7 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
     private IImageConnection? _connection = null;
 
     private string? _cacheKey = null;
+    private bool _fingerprintResolved = false;
     private string? _fingerprint = null;
     private IVectorImageService? _vectorService = null;
 
@@ -209,21 +219,23 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
         }
     }
 
-    internal async Task<string> GetFingerprint()
+    internal async Task<string?> GetFingerprint()
     {
-        if (_fingerprint is not null)
+        if (_fingerprintResolved)
         {
             return _fingerprint;
         }
 
         IImageConnection? connection = await GetConnection();
-        if (connection is null)
-        {
-            return string.Empty;
-        }
-
-        _fingerprint = connection.Fingerprint;
+        _fingerprint = connection?.Fingerprint;
+        _fingerprintResolved = true;
         return _fingerprint;
+    }
+
+    internal async Task<bool> GetIsVector()
+    {
+        IImageConnection? connection = await GetConnection();
+        return connection is not null && connection.IsVector;
     }
 
     internal async Task<IVectorImageService?> GetVectorService()
@@ -282,14 +294,15 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
             return _cacheKey;
         }
 
-        if (_source.CacheValidationMode != ImageCacheValidationMode.Synchronized)
+        string? knownCacheKey = db.GetCacheKey(uri);
+        if (!string.IsNullOrEmpty(knownCacheKey))
         {
-            string? knownCacheKey = db.GetCacheKey(uri);
-            if (!string.IsNullOrEmpty(knownCacheKey))
-            {
-                _cacheKey = knownCacheKey;
-                return _cacheKey;
-            }
+            _cacheKey = knownCacheKey;
+        }
+
+        if (_source.CacheValidationMode != ImageCacheValidationMode.Synchronized && !string.IsNullOrEmpty(_cacheKey))
+        {
+            return _cacheKey;
         }
 
         IImageConnection? connection = await GetConnection();
@@ -349,8 +362,8 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
     {
         bool? stale = null;
 
-        string fingerprint = await GetFingerprint();
-        if (fingerprint.Length > 0)
+        string? fingerprint = await GetFingerprint();
+        if (!string.IsNullOrEmpty(fingerprint))
         {
             ImageCacheDatabase.CacheRecord? record = await GetOrCreateCache();
             if (record is not null)

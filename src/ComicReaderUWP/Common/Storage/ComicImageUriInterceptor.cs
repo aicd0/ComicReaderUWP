@@ -6,10 +6,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Threading.Tasks;
 
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Imaging;
 using ComicReaderUWP.Data.Models.Comic;
-
-using ComicReaderUWP.Helpers.Imaging;
 
 namespace ComicReaderUWP.Common.Storage;
 
@@ -90,12 +89,42 @@ internal sealed class ComicImageUriInterceptor : IResourceUriInterceptor
                 return null;
             }
 
-            return new ComicImageSource(comic, Index, _uri.ToString());
+            return new ImageSource(comic, this);
         }
 
         public Task Release()
         {
             return Task.CompletedTask;
+        }
+
+        private sealed class ImageSource(ComicModel comic, Handler owner) : IImageSource
+        {
+            private readonly string _uri = owner.Uri.ToString();
+            private readonly ImageLoaderSchedulerGroup _preferredSchedulerGroup = ImageLoaderSchedulerGroup.FromPath(comic.Location);
+
+            public string Uri => _uri;
+
+            public ImageLoaderSchedulerGroup PreferredSchedulerGroup => _preferredSchedulerGroup;
+
+            public ImageCacheValidationMode CacheValidationMode => ImageCacheValidationMode.None;
+
+            public async Task<IImageConnection?> Open()
+            {
+                OperationResult<IComicConnection> connectionOpened = await comic.OpenComic();
+                if (!connectionOpened.IsSuccessful)
+                {
+                    return null;
+                }
+
+                using IComicConnection connection = connectionOpened.Result;
+                IImageSource? image = connection.GetImage(owner.Index);
+                if (image is null)
+                {
+                    return null;
+                }
+
+                return await image.Open();
+            }
         }
     }
 }

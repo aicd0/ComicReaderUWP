@@ -197,6 +197,8 @@ public class ImageLoaderOrderingTest
 
             public string Fingerprint => "fingerprint";
 
+            public bool IsVector => false;
+
             public void Dispose()
             {
             }

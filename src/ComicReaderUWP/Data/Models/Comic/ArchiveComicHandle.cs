@@ -13,6 +13,7 @@ using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Threading;
+using ComicReaderUWP.Core.Imaging;
 using ComicReaderUWP.Data.Tables;
 
 namespace ComicReaderUWP.Data.Models.Comic;
@@ -31,6 +32,7 @@ internal partial class ArchiveComicHandle : ComicHandle
     }
 
     public override bool IsEditable => !IsExternal;
+
     public override string FileSystemPath => ArchiveManager.SplitPath(Location).Item1;
 
     protected override ComicType Type => ComicType.Archive;
@@ -134,10 +136,6 @@ internal partial class ArchiveComicHandle : ComicHandle
 
         public override int ImageCount => _entries.Count;
 
-        public override void Dispose()
-        {
-        }
-
         public override string GetImageName(int index)
         {
             if (index < 0 || index >= _entries.Count)
@@ -159,41 +157,70 @@ internal partial class ArchiveComicHandle : ComicHandle
             }
         }
 
-        public override string GetImageCacheKey(int index)
-        {
-            if (index >= _entries.Count)
-            {
-                Logger.AssertNotReachHere("");
-                return string.Empty;
-            }
-
-            string subPath = _entries[index];
-            return _archivePath + ArchiveManager.ARCHIVE_SEP + subPath;
-        }
-
-        public override string GetImageSignature(int index)
-        {
-            return GetFileSignature(_archivePath);
-        }
-
-        public override async Task<Stream?> OpenImageStream(int index)
+        public override IImageSource? GetImage(int index)
         {
             if (index < 0 || index >= _entries.Count)
             {
-                Logger.F(TAG, "GetImageStream");
                 return null;
             }
 
-            string path = _entries[index];
+            return new ImageSource(this, index);
+        }
 
-            try
+        private sealed partial class ImageSource(ArchiveComicConnection owner, int index) : IImageSource
+        {
+            public string Uri => owner._archivePath + ArchiveManager.ARCHIVE_SEP + owner._entries[index];
+
+            public ImageLoaderSchedulerGroup PreferredSchedulerGroup => ImageLoaderSchedulerGroup.FromPath(Uri);
+
+            public ImageCacheValidationMode CacheValidationMode => ImageCacheValidationMode.Synchronized;
+
+            public Task<IImageConnection?> Open()
             {
-                return ArchiveManager.OpenEntry(_archivePath, path);
+                IDisposable? lease = owner.Ref();
+                if (lease is null)
+                {
+                    return Task.FromResult<IImageConnection?>(null);
+                }
+
+                return Task.FromResult<IImageConnection?>(new ImageConnection(owner, index, Uri, lease));
             }
-            catch (ArchiveIOException)
+
+            private sealed partial class ImageConnection(ArchiveComicConnection owner, int index, string cacheKey, IDisposable lease) : IImageConnection
             {
-                Logger.I(TAG, $"Failed to access entry :{path}");
-                return null;
+                public string Path => string.Empty;
+
+                public string CacheKey => cacheKey;
+
+                public string? Fingerprint => owner.GetFileSignature(owner._archivePath);
+
+                public bool IsVector => false;
+
+                public Task<Stream?> OpenImageStream()
+                {
+                    string path = owner._entries[index];
+
+                    try
+                    {
+                        return Task.FromResult<Stream?>(ArchiveManager.OpenEntry(owner._archivePath, path));
+                    }
+                    catch (ArchiveIOException)
+                    {
+                        Logger.I(TAG, $"Failed to access entry :{path}");
+                    }
+
+                    return Task.FromResult<Stream?>(null);
+                }
+
+                public IVectorImageService? OpenVectorService()
+                {
+                    return null;
+                }
+
+                public void Dispose()
+                {
+                    lease.Dispose();
+                }
             }
         }
     }

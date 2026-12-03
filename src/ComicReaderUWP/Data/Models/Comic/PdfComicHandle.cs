@@ -109,37 +109,81 @@ internal partial class PdfComicHandle : ComicHandle
 
     private partial class PdfComicConnection(string pdfPath, PdfManager.IPdfConnection connection) : BaseComicConnection
     {
-        public override int ImageCount => connection.GetPageCount();
+        private readonly string _pdfPath = pdfPath;
+        private readonly PdfManager.IPdfConnection _connection = connection;
 
-        public override void Dispose()
-        {
-            connection.Dispose();
-        }
+        public override int ImageCount => _connection.GetPageCount();
 
-        public override string GetImageCacheKey(int index)
+        public override IImageSource? GetImage(int index)
         {
-            return pdfPath + ":" + index.ToString();
-        }
-
-        public override string GetImageSignature(int index)
-        {
-            return GetFileSignature(pdfPath);
-        }
-
-        public override async Task<Stream?> OpenImageStream(int index)
-        {
-            SizeF size = connection.GetPageSize(index);
-            int width = (int)Math.Round(size.Width);
-            int height = (int)Math.Round(size.Height);
-            return await connection.Render(index, width, height, (buffer, stride) =>
+            if (index < 0 || index >= ImageCount)
             {
-                return CreateStreamFromBuffer(buffer, width, height, stride);
-            });
+                return null;
+            }
+
+            return new ImageSource(this, index);
         }
 
-        public override IVectorImageService? OpenVectorService(int index)
+        protected override void Dispose(bool disposing)
         {
-            return new VectorService(connection.Clone(), index);
+            if (disposing)
+            {
+                _connection.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+
+        private sealed class ImageSource(PdfComicConnection owner, int index) : IImageSource
+        {
+            public string Uri => owner._pdfPath + ":" + index.ToString();
+
+            public ImageLoaderSchedulerGroup PreferredSchedulerGroup => ImageLoaderSchedulerGroup.FromPath(Uri);
+
+            public ImageCacheValidationMode CacheValidationMode => ImageCacheValidationMode.Synchronized;
+
+            public Task<IImageConnection?> Open()
+            {
+                IDisposable? lease = owner.Ref();
+                if (lease is null)
+                {
+                    return Task.FromResult<IImageConnection?>(null);
+                }
+
+                return Task.FromResult<IImageConnection?>(new ImageConnection(owner, index, Uri, lease));
+            }
+
+            private sealed class ImageConnection(PdfComicConnection owner, int index, string cacheKey, IDisposable lease) : IImageConnection
+            {
+                public string Path => string.Empty;
+
+                public string CacheKey => cacheKey;
+
+                public string? Fingerprint => owner.GetFileSignature(owner._pdfPath);
+
+                public bool IsVector => true;
+
+                public async Task<Stream?> OpenImageStream()
+                {
+                    SizeF size = owner._connection.GetPageSize(index);
+                    int width = (int)Math.Round(size.Width);
+                    int height = (int)Math.Round(size.Height);
+                    return await owner._connection.Render(index, width, height, (buffer, stride) =>
+                    {
+                        return CreateStreamFromBuffer(buffer, width, height, stride);
+                    });
+                }
+
+                public IVectorImageService? OpenVectorService()
+                {
+                    return new VectorService(owner._connection.Clone(), index);
+                }
+
+                public void Dispose()
+                {
+                    lease.Dispose();
+                }
+            }
         }
     }
 

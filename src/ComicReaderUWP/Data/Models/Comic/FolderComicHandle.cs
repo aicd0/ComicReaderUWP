@@ -13,6 +13,7 @@ using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Database.SqlHelpers;
+using ComicReaderUWP.Core.Imaging;
 using ComicReaderUWP.Data.Tables;
 
 namespace ComicReaderUWP.Data.Models.Comic;
@@ -175,10 +176,6 @@ internal partial class FolderComicHandle : ComicHandle
 
         public override int ImageCount => _imageFiles.Count;
 
-        public override void Dispose()
-        {
-        }
-
         public override string GetImageName(int index)
         {
             if (index < 0 || index >= _imageFiles.Count)
@@ -191,71 +188,82 @@ internal partial class FolderComicHandle : ComicHandle
             return Path.GetFileName(imageFile);
         }
 
-        public override string GetImagePath(int index)
+        public override IImageSource? GetImage(int index)
         {
             if (index < 0 || index >= _imageFiles.Count)
             {
-                Logger.F(TAG, $"[{nameof(GetImagePath)}] Index out of range: {index}");
-                return string.Empty;
+                return null;
             }
 
-            return _imageFiles[index];
+            return new ImageSource(this, index);
         }
 
-        public override string GetImageCacheKey(int index)
+        private sealed class ImageSource(FolderComicConnection owner, int index) : IImageSource
         {
-            if (index < 0 || index >= _imageFiles.Count)
+            public string Uri => owner._imageFiles[index];
+
+            public ImageLoaderSchedulerGroup PreferredSchedulerGroup => ImageLoaderSchedulerGroup.FromPath(Uri);
+
+            public ImageCacheValidationMode CacheValidationMode => ImageCacheValidationMode.Synchronized;
+
+            public Task<IImageConnection?> Open()
             {
-                Logger.F(TAG, $"[{nameof(GetImageCacheKey)}] Index out of range: {index}");
-                return string.Empty;
+                IDisposable? lease = owner.Ref();
+                if (lease is null)
+                {
+                    return Task.FromResult<IImageConnection?>(null);
+                }
+
+                return Task.FromResult<IImageConnection?>(new ImageConnection(owner, index, lease));
             }
 
-            return _imageFiles[index];
-        }
+            private sealed class ImageConnection(FolderComicConnection owner, int index, IDisposable lease) : IImageConnection
+            {
+                public string Path => owner._imageFiles[index];
 
-        public override string GetImageSignature(int index)
-        {
-            if (index < 0 || index >= _imageFiles.Count)
-            {
-                Logger.F(TAG, $"[{nameof(GetImageSignature)}] Index out of range: {index}");
-                return string.Empty;
-            }
+                public string CacheKey => owner._imageFiles[index];
 
-            return GetFileSignature(_imageFiles[index]);
-        }
+                public string? Fingerprint => owner.GetFileSignature(owner._imageFiles[index]);
 
-        public override async Task<Stream?> OpenImageStream(int index)
-        {
-            if (index < 0 || index >= _imageFiles.Count)
-            {
-                Logger.F(TAG, $"[{nameof(OpenImageStream)}] Index out of range: {index}");
-                return null;
-            }
+                public bool IsVector => false;
 
-            string imageFile = _imageFiles[index];
-            try
-            {
-                return new FileStream(imageFile, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan);
-            }
-            catch (FileNotFoundException ex)
-            {
-                Logger.E(TAG, $"Cannot open '{imageFile}'", ex);
-                return null;
-            }
-            catch (DirectoryNotFoundException ex)
-            {
-                Logger.E(TAG, $"Cannot open '{imageFile}'", ex);
-                return null;
-            }
-            catch (IOException ex)
-            {
-                Logger.E(TAG, $"Cannot open '{imageFile}'", ex);
-                return null;
-            }
-            catch (Exception ex)
-            {
-                Logger.F(TAG, $"Cannot open '{imageFile}'", ex);
-                return null;
+                public Task<Stream?> OpenImageStream()
+                {
+                    string imageFile = owner._imageFiles[index];
+
+                    try
+                    {
+                        return Task.FromResult<Stream?>(new FileStream(imageFile, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan));
+                    }
+                    catch (FileNotFoundException ex)
+                    {
+                        Logger.E(TAG, $"Cannot open '{imageFile}'", ex);
+                    }
+                    catch (DirectoryNotFoundException ex)
+                    {
+                        Logger.E(TAG, $"Cannot open '{imageFile}'", ex);
+                    }
+                    catch (IOException ex)
+                    {
+                        Logger.E(TAG, $"Cannot open '{imageFile}'", ex);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.F(TAG, $"Cannot open '{imageFile}'", ex);
+                    }
+
+                    return Task.FromResult<Stream?>(null);
+                }
+
+                public IVectorImageService? OpenVectorService()
+                {
+                    return null;
+                }
+
+                public void Dispose()
+                {
+                    lease.Dispose();
+                }
             }
         }
     }

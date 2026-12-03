@@ -57,7 +57,7 @@ public static class FileUtils
         return size;
     }
 
-    public static string GetFileSignature(string path)
+    public static string? GetFileSignature(string path)
     {
         long lastWriteTimeTicks;
         long length;
@@ -69,12 +69,12 @@ public static class FileUtils
         }
         catch (FileNotFoundException)
         {
-            return string.Empty;
+            return null;
         }
         catch (Exception ex)
         {
             Logger.F(TAG, "GetFileHashCode", ex);
-            return string.Empty;
+            return null;
         }
 
         Span<byte> buffer = stackalloc byte[16];

@@ -9,7 +9,9 @@ public interface IImageConnection : IDisposable
 
     string CacheKey { get; }
 
-    string Fingerprint { get; }
+    string? Fingerprint { get; }
+
+    bool IsVector { get; }
 
     Task<Stream?> OpenImageStream();
 

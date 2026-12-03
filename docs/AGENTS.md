@@ -7,20 +7,25 @@
 
 ## Coding
 
-- Always ask before introducing anything new: a new pattern, a new design, new behavior, a new coding style, a new dependency or API.
-- Do not run the full test suite unless explicitly asked. Building x64 is the default verification.
+- Always ask before introducing anything new: a new pattern, a new design, new behavior, a new coding style, a new
+  dependency or API, a new API usage or an alternative form of existing usage.
+  THIS IS VERY IMPORTANT: never worry about asking too often. Twenty questions are preferable to silently introducing
+  a memory leak without saying a word.
 - No redundant API shapes: if a property is settable, do not also accept it as an `Add*(…)` parameter, and do not add a
   method that only forwards one argument. One way to say a thing.
-- Anything a second thread reads or writes needs a synchronization mechanism chosen from what the project already uses
-  (`AtomicCell<T>` for a value replaced as a whole, `Interlocked` for a counter, `volatile` for a flag), and a comment
-  when the reason is not obvious. "It is only a reference assignment" is not a mechanism.
 - Ownership decides placement: state that has to agree with other state belongs to the object holding both (a view
   holds its picture and its words, so the view binds them), never to a caller that must remember the pairing.
 - Never introduce a circular reference, even if the compiler allows it. Shared types belong to the lower layer, and
   dependencies must flow in one direction.
+- Anything a second thread reads or writes needs a synchronization mechanism chosen from what the project already uses
+  (`AtomicCell<T>` for a value replaced as a whole, `Interlocked` for a counter, `volatile` for a flag), and a comment
+  when the reason is not obvious. "It is only a reference assignment" is not a mechanism.
+- Never use the null-forgiving operator (`!`): narrow with a null check or a pattern (`is not { } value`) so the compiler
+  can see what is not null, and restructure the code when neither reads well.
 - Never switch HEAD to another commit or stage/unstage changes without the user's explicit permission. The user may
   stage, unstage or commit at any time; that does not mean the change is approved or rejected, and is never to be
   treated as input.
+- If a comment you wrote disappears or gets trimmed, the user probably did it. Do not restore the comment without asking.
 
 ## Building
 
@@ -38,7 +43,8 @@ it is not), IDE2001 (embedded statement on its own line), IDE1006 (naming).
 
 ## Testing
 
-Only when asked. Build first, then run with `--no-build` and logging, so a failure can be read from the output
+Do not run the full test suite unless explicitly asked. Building x64 is the default verification.
+Build first, then run with `--no-build` and logging, so a failure can be read from the output
 instead of needing a re-run:
 
 ```

@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System.Diagnostics;
@@ -433,7 +433,7 @@ internal sealed partial class ImageMemoryCache
 
         public bool Matches(string? fingerprint)
         {
-            return fingerprint is null || Fingerprint == fingerprint;
+            return string.IsNullOrEmpty(fingerprint) || Fingerprint == fingerprint;
         }
 
         public void Free()

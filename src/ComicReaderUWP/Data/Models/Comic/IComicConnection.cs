@@ -2,8 +2,6 @@
 // Licensed under the MIT License.
 
 using System;
-using System.IO;
-using System.Threading.Tasks;
 
 using ComicReaderUWP.Core.Imaging;
 
@@ -15,13 +13,5 @@ internal interface IComicConnection : IDisposable
 
     string GetImageName(int index);
 
-    string GetImagePath(int index);
-
-    string GetImageCacheKey(int index);
-
-    string GetImageSignature(int index);
-
-    Task<Stream?> OpenImageStream(int index);
-
-    IVectorImageService? OpenVectorService(int index);
+    IImageSource? GetImage(int index);
 }
