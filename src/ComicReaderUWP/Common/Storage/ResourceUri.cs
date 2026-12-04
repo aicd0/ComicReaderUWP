@@ -18,7 +18,7 @@ internal sealed class ResourceUri
     private static readonly IResourceUriInterceptor[] sInterceptors =
     [
         new ResourceFileUriInterceptor(),
-        new ComicImageUriInterceptor(),
+        new ComicCoverUriInterceptor(),
     ];
 
     public static ResourceUri CreateResourceFile(string resourceId, string fileName)
@@ -26,9 +26,9 @@ internal sealed class ResourceUri
         return new(new ResourceFileUriInterceptor.Handler(resourceId, fileName));
     }
 
-    public static ResourceUri CreateComicImage(long comicId, int index)
+    public static ResourceUri CreateComicCover(long comicId, int index)
     {
-        return new(new ComicImageUriInterceptor.Handler(comicId, index));
+        return new(new ComicCoverUriInterceptor.Handler(comicId, index));
     }
 
     private readonly IResourceUriHandler _handler;

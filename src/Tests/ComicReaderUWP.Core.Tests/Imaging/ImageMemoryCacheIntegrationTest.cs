@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 using ComicReaderUWP.Core.Common.DebugTools;
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Imaging;
 
@@ -213,7 +214,8 @@ public class ImageMemoryCacheIntegrationTest
         FakeSource source = new(content);
 
         byte[] firstBytes;
-        using (ImageContent? first = await ImageLoader.LoadImageContent(source, new()))
+        OperationResult<ImageContent> firstResult = await ImageLoader.LoadImageContent(source, new());
+        using (ImageContent? first = firstResult.IsSuccessful ? firstResult.Result : null)
         {
             Assert.That(first, Is.Not.Null);
             ImageContent value = first ?? throw new InvalidOperationException("Expected image content.");
@@ -223,7 +225,8 @@ public class ImageMemoryCacheIntegrationTest
             Assert.That(value.Meta, Is.Null, "these bytes are not a decodable image");
         }
 
-        using (ImageContent? second = await ImageLoader.LoadImageContent(source, new()))
+        OperationResult<ImageContent> secondResult = await ImageLoader.LoadImageContent(source, new());
+        using (ImageContent? second = secondResult.IsSuccessful ? secondResult.Result : null)
         {
             Assert.That(second, Is.Not.Null, "the second reader is served from memory");
         }
@@ -241,11 +244,11 @@ public class ImageMemoryCacheIntegrationTest
         byte[] content = CreateBmp(3, 2);
         FakeSource source = new(content);
 
-        using ImageContent? image = await ImageLoader.LoadImageContent(source, new());
+        OperationResult<ImageContent> contentResult = await ImageLoader.LoadImageContent(source, new());
 
-        Assert.That(image, Is.Not.Null);
-        ImageContent value = image ?? throw new InvalidOperationException("Expected image content.");
-        ImageMeta meta = value.Meta ?? throw new InvalidOperationException("Expected image meta.");
+        Assert.That(contentResult.IsSuccessful, Is.True);
+        using ImageContent image = contentResult.Result;
+        ImageMeta meta = image.Meta ?? throw new InvalidOperationException("Expected image meta.");
 
         using (Assert.EnterMultipleScope())
         {
@@ -263,10 +266,10 @@ public class ImageMemoryCacheIntegrationTest
     {
         FakeSource source = new(CreateBmp(2, 2), isVector: true);
 
-        ImageMeta? meta = await ImageLoader.LoadImageMeta(source, new());
+        OperationResult<ImageMeta> result = await ImageLoader.LoadImageMeta(source, new());
 
-        Assert.That(meta, Is.Not.Null);
-        Assert.That(meta?.IsVector, Is.True);
+        Assert.That(result.IsSuccessful, Is.True);
+        Assert.That(result.Result.IsVector, Is.True);
         Assert.That(source.OpenCount, Is.EqualTo(1));
     }
 

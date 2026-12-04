@@ -312,15 +312,17 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
             }
 
             string imageName = comicConnection.GetImageName(pageIndex);
-            ImageMeta? imageMeta = await ImageLoader.LoadImageMeta(imageSource, new()
+            OperationResult<ImageMeta> metaResult = await ImageLoader.LoadImageMeta(imageSource, new()
             {
                 Priority = ImageLoadingPriority.READER_IMAGE,
             });
 
-            if (imageMeta is null)
+            if (!metaResult.IsSuccessful)
             {
                 continue;
             }
+
+            ImageMeta imageMeta = metaResult.Result;
 
             StringBuilder imageDescriptionSb = new();
             if (string.IsNullOrEmpty(imageName))
@@ -543,7 +545,7 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
                     {
                         string? oldCoverImage = comic.GetExt(ComicExt.COVER_IMAGE);
                         comic.SetExt(ComicExt.COVER_INDEX, index.ToString(CultureInfo.InvariantCulture));
-                        comic.SetExt(ComicExt.COVER_IMAGE, ResourceUri.CreateComicImage(comic.Id, index).ToString());
+                        comic.SetExt(ComicExt.COVER_IMAGE, ResourceUri.CreateComicCover(comic.Id, index).ToString());
                         await comic.FlushExt();
 
                         if (ResourceUri.TryParse(oldCoverImage, out ResourceUri? parsedOldCoverImage))
@@ -572,8 +574,9 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
                                 return await ClipboardUtils.SetFile(imagePath);
                             }
 
-                            ImageMeta? meta = await ImageLoader.LoadImageMeta(imageSource, new());
-                            string extension = meta?.Format.ToLowerInvariant() switch
+                            OperationResult<ImageMeta> metaResult = await ImageLoader.LoadImageMeta(imageSource, new());
+                            string? format = metaResult.IsSuccessful ? metaResult.Result.Format : null;
+                            string extension = format?.ToLowerInvariant() switch
                             {
                                 "jpeg" or "jpg" => ".jpg",
                                 "png" => ".png",

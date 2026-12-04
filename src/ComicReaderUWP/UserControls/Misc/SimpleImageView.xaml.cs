@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using ComicReaderUWP.Common.Constants;
 using ComicReaderUWP.Common.Storage;
 using ComicReaderUWP.Common.Utils;
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Imaging;
 using ComicReaderUWP.Helpers.Imaging;
@@ -214,16 +215,18 @@ internal partial class SimpleImageView : UserControl
             }
 
             ImageLoaderContext loaderContext = new(source);
-            ImageMeta? meta = await ImageLoader.LoadImageMeta(loaderContext, new()
+            OperationResult<ImageMeta> metaResult = await ImageLoader.LoadImageMeta(loaderContext, new()
             {
                 Token = token,
             });
 
-            if (meta is null || token.IsCancellationRequested || _loadingMetaUri != uri)
+            if (!metaResult.IsSuccessful || token.IsCancellationRequested || _loadingMetaUri != uri)
             {
                 loaderContext.Dispose();
                 return;
             }
+
+            ImageMeta meta = metaResult.Result;
 
             _loaderContext = loaderContext;
             _source = source;
@@ -320,7 +323,6 @@ internal partial class SimpleImageView : UserControl
         _loadingImageRequest = request;
 
         CancellationSession.IToken token = _imageSession.Token;
-        IImageResultHandler handler = new WeakImageResultHandler(this, request);
 
         ImageLoaderContext? context = _loaderContext;
         _loaderContext = null;
@@ -330,26 +332,36 @@ internal partial class SimpleImageView : UserControl
             Token = token,
             DecodeWidth = newImageSize.Width,
             DecodeHeight = newImageSize.Height,
-            Handler = handler,
             Priority = ImagePriority,
         };
 
         CoroutineUtils.Run(async () =>
         {
+            OperationResult<DecodedImageModel> result;
             if (context is null)
             {
-                await ImageLoader.LoadImage(source, options);
+                result = await ImageLoader.LoadImage(source, options);
+            }
+            else
+            {
+                try
+                {
+                    result = await ImageLoader.LoadImage(context, options);
+                }
+                finally
+                {
+                    context.Dispose();
+                }
+            }
+
+            if (!result.IsSuccessful || _loadingImageRequest != request)
+            {
                 return;
             }
 
-            try
-            {
-                await ImageLoader.LoadImage(context, options);
-            }
-            finally
-            {
-                context.Dispose();
-            }
+            ImageHolder.Source = result.Result.Source;
+            _shownImageRequest = request;
+            _loadingImageRequest = null;
         });
     }
 
@@ -405,27 +417,6 @@ internal partial class SimpleImageView : UserControl
 
         _loaderContext?.Dispose();
         _loaderContext = null;
-    }
-
-    private class WeakImageResultHandler(SimpleImageView view, ImageRequest imageRequest) : IImageResultHandler
-    {
-        private readonly WeakReference<SimpleImageView> _imageViewRef = new(view);
-
-        public void OnSuccess(DecodedImageModel result)
-        {
-            if (!_imageViewRef.TryGetTarget(out SimpleImageView? view) || view._loadingImageRequest != imageRequest)
-            {
-                return;
-            }
-
-            view.ImageHolder.Source = result.Source;
-            view._shownImageRequest = imageRequest;
-            view._loadingImageRequest = null;
-        }
-
-        public void OnFailure()
-        {
-        }
     }
 
     private readonly record struct ImageRequest(string Uri, Size TargetSize)

@@ -130,16 +130,16 @@ internal sealed partial class ChooseImageView : BaseUserControl
                 return;
             }
 
-            ImageMeta? meta = await ImageLoader.LoadImageMeta(source, new()
+            OperationResult<ImageMeta> metaResult = await ImageLoader.LoadImageMeta(source, new()
             {
                 Token = token,
             });
-            if (meta is null || token.IsCancellationRequested)
+            if (!metaResult.IsSuccessful || token.IsCancellationRequested)
             {
                 return;
             }
 
-            ImageInfoTextBlock.Text = FormatImageMeta(meta);
+            ImageInfoTextBlock.Text = FormatImageMeta(metaResult.Result);
             ImageInfoTextBlock.Visibility = Visibility.Visible;
         });
     }
@@ -264,13 +264,14 @@ internal sealed partial class ChooseImageView : BaseUserControl
             return;
         }
 
-        using ImageContent? content = await ImageLoader.LoadImageContent(source, new());
-        if (content is null)
+        OperationResult<ImageContent> contentResult = await ImageLoader.LoadImageContent(source, new());
+        if (!contentResult.IsSuccessful)
         {
             Logger.W(TAG, $"The image '{uri}' could not be read, so it was not copied.");
             return;
         }
 
+        using ImageContent content = contentResult.Result;
         OperationResult result = await ClipboardUtils.SetImage(content.Stream);
         if (!result.IsSuccessful)
         {

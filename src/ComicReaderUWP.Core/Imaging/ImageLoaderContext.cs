@@ -122,7 +122,7 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
 
     private readonly IImageSource _source = source;
 
-    private bool _connectionInitialized = false;
+    private Task<IImageConnection?>? _connectionTask = null;
     private IImageConnection? _connection = null;
 
     private string? _cacheKey = null;
@@ -145,37 +145,6 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
         }
 
         Release();
-    }
-
-    internal void Acquire()
-    {
-        lock (_lock)
-        {
-            if (_referenceCount > 0)
-            {
-                _referenceCount++;
-            }
-            else
-            {
-                throw new ObjectDisposedException(nameof(ImageLoaderContext));
-            }
-        }
-    }
-
-    internal void Release()
-    {
-        lock (_lock)
-        {
-            if (--_referenceCount > 0)
-            {
-                return;
-            }
-        }
-
-        _connection?.Dispose();
-        _connection = null;
-        _vectorService?.Dispose();
-        _vectorService = null;
     }
 
     internal async Task<ImageCacheDatabase.CacheRecord?> GetOrCreateCache()
@@ -259,14 +228,17 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
 
     internal async Task<Stream?> GetSourceStream(ImageLoaderScheduler.Request request)
     {
-        IImageConnection? connection = await GetConnection();
-        if (connection is null || string.IsNullOrEmpty(request.Uri))
+        if (string.IsNullOrEmpty(request.Uri))
         {
             return null;
         }
 
         string? fingerprint = await GetValidationFingerprint();
-        return await ImageLoaderScheduler.AcquireBuffer(request, fingerprint, connection.OpenImageStream);
+        return await ImageLoaderScheduler.AcquireBuffer(request, fingerprint, async () =>
+        {
+            IImageConnection? connection = await GetConnection();
+            return connection is null ? null : await connection.OpenImageStream();
+        });
     }
 
     internal async Task<ImageMeta?> GetImageMeta(ImageLoaderScheduler.Request request)
@@ -279,6 +251,22 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
 
         bool isVector = await GetIsVector();
         return await DecodeImageMeta(buffer, isVector);
+    }
+
+    private void Release()
+    {
+        lock (_lock)
+        {
+            if (--_referenceCount > 0)
+            {
+                return;
+            }
+        }
+
+        _connection?.Dispose();
+        _connection = null;
+        _vectorService?.Dispose();
+        _vectorService = null;
     }
 
     private async Task<string> GetCacheKey(ImageCacheDatabase db)
@@ -402,15 +390,24 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
         }
     }
 
-    private async Task<IImageConnection?> GetConnection()
+    private Task<IImageConnection?> GetConnection()
     {
-        if (!_connectionInitialized)
+        lock (_lock)
         {
-            _connection = await _source.Open();
-            _connectionInitialized = true;
+            return _connectionTask ??= OpenConnectionAsync();
         }
 
-        return _connection;
+        async Task<IImageConnection?> OpenConnectionAsync()
+        {
+            IImageConnection? connection = await _source.Open();
+
+            lock (_lock)
+            {
+                _connection = connection;
+            }
+
+            return connection;
+        }
     }
 
     private enum ValidationState
