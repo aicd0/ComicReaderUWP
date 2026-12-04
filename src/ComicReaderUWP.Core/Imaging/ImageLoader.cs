@@ -313,6 +313,18 @@ public static partial class ImageLoader
             return false;
         }
 
+        bool TryReadBoolExt(string key, out bool value)
+        {
+            string? valueString = record.GetExt(key);
+            if (!string.IsNullOrEmpty(valueString) && bool.TryParse(valueString, out value))
+            {
+                return true;
+            }
+
+            value = false;
+            return false;
+        }
+
         if (!TryReadIntExt(ImageCacheExt.IMAGE_META_WIDTH, out int width))
         {
             return null;
@@ -353,6 +365,11 @@ public static partial class ImageLoader
             return null;
         }
 
+        if (!TryReadBoolExt(ImageCacheExt.IMAGE_META_IS_VECTOR, out bool isVector))
+        {
+            return null;
+        }
+
         return new ImageMeta
         {
             Width = width,
@@ -362,7 +379,8 @@ public static partial class ImageLoader
             Format = decoderName,
             BitsPerPixel = bitsPerPixel,
             Size = size,
-            FrameCount = frameCount
+            FrameCount = frameCount,
+            IsVector = isVector,
         };
     }
 
@@ -382,7 +400,7 @@ public static partial class ImageLoader
         }
 
         Size originalSize = new(meta.Width, meta.Height);
-        bool isVector = await context.GetIsVector();
+        bool isVector = meta.IsVector;
         CalculateDesiredDimension(
             options.DecodeWidth,
             options.DecodeHeight,

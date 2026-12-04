@@ -41,7 +41,7 @@ public class ImageMemoryCacheIntegrationTest
         }
     }
 
-    private sealed class FakeSource(byte[] content, ImageLoaderSchedulerGroup? group = null, ImageCacheValidationMode validationMode = ImageCacheValidationMode.Synchronized, string uri = "fake://image") : IImageSource
+    private sealed class FakeSource(byte[] content, ImageLoaderSchedulerGroup? group = null, ImageCacheValidationMode validationMode = ImageCacheValidationMode.Synchronized, string uri = "fake://image", bool isVector = false) : IImageSource
     {
         private int _openCount;
 
@@ -55,10 +55,10 @@ public class ImageMemoryCacheIntegrationTest
 
         public Task<IImageConnection?> Open()
         {
-            return Task.FromResult<IImageConnection?>(new FakeConnection(this, content));
+            return Task.FromResult<IImageConnection?>(new FakeConnection(this, content, isVector));
         }
 
-        private sealed class FakeConnection(FakeSource owner, byte[] content) : IImageConnection
+        private sealed class FakeConnection(FakeSource owner, byte[] content, bool isVector) : IImageConnection
         {
             public string Path => "fake://image";
 
@@ -66,7 +66,7 @@ public class ImageMemoryCacheIntegrationTest
 
             public string Fingerprint => "fake-fingerprint";
 
-            public bool IsVector => false;
+            public bool IsVector => isVector;
 
             public void Dispose()
             {
@@ -259,6 +259,18 @@ public class ImageMemoryCacheIntegrationTest
     }
 
     [Test]
+    public async Task LoadImageMeta_ReportsVectorSources()
+    {
+        FakeSource source = new(CreateBmp(2, 2), isVector: true);
+
+        ImageMeta? meta = await ImageLoader.LoadImageMeta(source, new());
+
+        Assert.That(meta, Is.Not.Null);
+        Assert.That(meta?.IsVector, Is.True);
+        Assert.That(source.OpenCount, Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task DeferredValidation_DoesNotWaitForTheDevice()
     {
         var group = ImageLoaderSchedulerGroup.FromPath(@"\\device-" + Guid.NewGuid().ToString("N") + @"\share");
@@ -277,6 +289,7 @@ public class ImageMemoryCacheIntegrationTest
             BitsPerPixel = 24,
             Size = 1,
             FrameCount = 1,
+            IsVector = false,
         });
         record.Save();
 
