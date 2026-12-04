@@ -101,6 +101,7 @@ public class ImageCacheValidationTests
         Assert.That(meta, Is.Not.Null);
         Assert.That(meta?.Width, Is.EqualTo(WIDTH));
         Assert.That(meta?.Height, Is.EqualTo(HEIGHT));
+        Assert.That(meta?.IsVector, Is.True);
         Assert.That(source.OpenImageStreamCount, Is.Zero);
     }
 
@@ -189,6 +190,7 @@ public class ImageCacheValidationTests
             BitsPerPixel = 32,
             Size = 1024,
             FrameCount = 1,
+            IsVector = true,
         });
         record.Save();
         return record;

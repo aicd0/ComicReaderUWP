@@ -12,7 +12,7 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
 {
     private const string TAG = nameof(ImageLoaderContext);
 
-    private const int IMAGE_META_VERSION = 1;
+    private const int IMAGE_META_VERSION = 2;
 
     private static ImageCacheDatabase? sDatabase = null;
 
@@ -49,6 +49,7 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
         record.PutExt(ImageCacheExt.IMAGE_META_DECODER_NAME, meta.Format);
         record.PutExt(ImageCacheExt.IMAGE_META_SIZE, meta.Size.ToString());
         record.PutExt(ImageCacheExt.IMAGE_META_FRAME_COUNT, meta.FrameCount.ToString());
+        record.PutExt(ImageCacheExt.IMAGE_META_IS_VECTOR, meta.IsVector.ToString());
 
         if (!string.IsNullOrEmpty(sourceFingerprint))
         {
@@ -56,12 +57,12 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
         }
     }
 
-    private static async Task<ImageMeta?> DecodeImageMeta(Stream stream)
+    private static async Task<ImageMeta?> DecodeImageMeta(Stream stream, bool isVector)
     {
         try
         {
             BitmapDecoder decoder = await BitmapDecoder.CreateAsync(stream.AsRandomAccessStream());
-            return CreateImageMeta(stream.CanSeek ? stream.Length : 0, decoder);
+            return CreateImageMeta(stream.CanSeek ? stream.Length : 0, decoder, isVector);
         }
         catch (Exception ex)
         {
@@ -70,7 +71,7 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
         }
     }
 
-    private static ImageMeta? CreateImageMeta(long size, BitmapDecoder decoder)
+    private static ImageMeta? CreateImageMeta(long size, BitmapDecoder decoder, bool isVector)
     {
         uint width = decoder.OrientedPixelWidth;
         uint height = decoder.OrientedPixelHeight;
@@ -115,6 +116,7 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
             BitsPerPixel = bitsPerPixel,
             Size = size,
             FrameCount = (int)decoder.FrameCount,
+            IsVector = isVector,
         };
     }
 
@@ -275,7 +277,8 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
             return null;
         }
 
-        return await DecodeImageMeta(buffer);
+        bool isVector = await GetIsVector();
+        return await DecodeImageMeta(buffer, isVector);
     }
 
     private async Task<string> GetCacheKey(ImageCacheDatabase db)
