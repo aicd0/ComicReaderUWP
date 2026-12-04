@@ -30,7 +30,7 @@ internal sealed partial class LocalFileImageSource : IImageSource
 
     public ImageLoaderSchedulerGroup PreferredSchedulerGroup => _preferredSchedulerGroup;
 
-    public ImageCacheValidationMode CacheValidationMode => ImageCacheValidationMode.Synchronized;
+    public ImageCacheValidationMode CacheValidationMode => ImageCacheValidationMode.Deferred;
 
     public Task<IImageConnection?> Open()
     {

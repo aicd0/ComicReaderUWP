@@ -1,6 +1,7 @@
 // Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Imaging;
 
 namespace ComicReaderUWP.Core.Tests.Imaging;
@@ -96,11 +97,12 @@ public class ImageCacheValidationTests
         CreateSeededRecord(VALIDATION_URI, STORED_FINGERPRINT);
         FakeImageSource source = new(VALIDATION_URI, ImageCacheValidationMode.Synchronized, fingerprint: null);
 
-        ImageMeta? meta = await ImageLoader.LoadImageMeta(source, new());
+        OperationResult<ImageMeta> result = await ImageLoader.LoadImageMeta(source, new());
 
-        Assert.That(meta, Is.Not.Null);
-        Assert.That(meta?.Width, Is.EqualTo(WIDTH));
-        Assert.That(meta?.Height, Is.EqualTo(HEIGHT));
+        Assert.That(result.IsSuccessful, Is.True);
+        Assert.That(result.Result.Width, Is.EqualTo(WIDTH));
+        Assert.That(result.Result.Height, Is.EqualTo(HEIGHT));
+        Assert.That(result.Result.IsVector, Is.True);
         Assert.That(source.OpenImageStreamCount, Is.Zero);
     }
 
@@ -110,9 +112,9 @@ public class ImageCacheValidationTests
         CreateSeededRecord(CHANGED_URI, STORED_FINGERPRINT);
         FakeImageSource source = new(CHANGED_URI, ImageCacheValidationMode.Synchronized, fingerprint: NEW_FINGERPRINT);
 
-        ImageMeta? meta = await ImageLoader.LoadImageMeta(source, new());
+        OperationResult<ImageMeta> result = await ImageLoader.LoadImageMeta(source, new());
 
-        Assert.That(meta, Is.Null);
+        Assert.That(result.IsSuccessful, Is.False);
         Assert.That(source.OpenImageStreamCount, Is.EqualTo(1));
     }
 
@@ -125,10 +127,10 @@ public class ImageCacheValidationTests
             Opens = false,
         };
 
-        ImageMeta? meta = await ImageLoader.LoadImageMeta(source, new());
+        OperationResult<ImageMeta> result = await ImageLoader.LoadImageMeta(source, new());
 
-        Assert.That(meta, Is.Not.Null);
-        Assert.That(meta?.Width, Is.EqualTo(WIDTH));
+        Assert.That(result.IsSuccessful, Is.True);
+        Assert.That(result.Result.Width, Is.EqualTo(WIDTH));
         Assert.That(source.OpenImageStreamCount, Is.Zero);
     }
 
@@ -141,9 +143,9 @@ public class ImageCacheValidationTests
             CacheKey = LIVE_CACHE_KEY,
         };
 
-        ImageMeta? meta = await ImageLoader.LoadImageMeta(source, new());
+        OperationResult<ImageMeta> result = await ImageLoader.LoadImageMeta(source, new());
 
-        Assert.That(meta, Is.Null);
+        Assert.That(result.IsSuccessful, Is.False);
         Assert.That(source.OpenImageStreamCount, Is.EqualTo(1));
     }
 
@@ -189,6 +191,7 @@ public class ImageCacheValidationTests
             BitsPerPixel = 32,
             Size = 1024,
             FrameCount = 1,
+            IsVector = true,
         });
         record.Save();
         return record;

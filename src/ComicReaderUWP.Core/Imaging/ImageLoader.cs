@@ -7,6 +7,7 @@ using System.Text;
 
 using ComicReaderUWP.Core.Common.Caching;
 using ComicReaderUWP.Core.Common.DebugTools;
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Storage;
 using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Common.Utils;
@@ -93,31 +94,16 @@ public static partial class ImageLoader
         ImageLoaderScheduler.SetBufferCapacity(bytes);
     }
 
-    public static Task LoadImage(IImageSource source, LoadImageOptions options)
+    public static async Task<OperationResult<DecodedImageModel>> LoadImage(IImageSource source, LoadImageOptions options)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);
 
-        options = options.Clone();
-        ImageLoaderScheduler.Request request = new()
-        {
-            Group = options.SchedulerGroup ?? source.PreferredSchedulerGroup,
-            Priority = options.Priority,
-            Uri = source.Uri,
-            Sequence = ImageLoaderScheduler.NewSequence(),
-            Token = options.Token,
-        };
-        return TaskDispatcher.DefaultThreadPool.SubmitAsync(async () =>
-        {
-            using ImageLoaderContext context = new(source);
-            if (!await LoadImageCore(context, options, request))
-            {
-                CoroutineUtils.RunInMainThread(options.Handler.OnFailure);
-            }
-        });
+        using ImageLoaderContext context = new(source);
+        return await LoadImage(context, options);
     }
 
-    public static Task LoadImage(ImageLoaderContext loaderContext, LoadImageOptions options)
+    public static Task<OperationResult<DecodedImageModel>> LoadImage(ImageLoaderContext loaderContext, LoadImageOptions options)
     {
         ArgumentNullException.ThrowIfNull(loaderContext);
         ArgumentNullException.ThrowIfNull(options);
@@ -131,16 +117,11 @@ public static partial class ImageLoader
             Sequence = ImageLoaderScheduler.NewSequence(),
             Token = options.Token,
         };
-        return TaskDispatcher.DefaultThreadPool.SubmitAsync(async () =>
-        {
-            if (!await LoadImageCore(loaderContext, options, request))
-            {
-                CoroutineUtils.RunInMainThread(options.Handler.OnFailure);
-            }
-        });
+        return TaskDispatcher.DefaultThreadPool.SubmitAsync(
+            () => LoadImageCore(loaderContext, options, request));
     }
 
-    public static Task<ImageContent?> LoadImageContent(IImageSource source, LoadImageContentOptions options)
+    public static Task<OperationResult<ImageContent>> LoadImageContent(IImageSource source, LoadImageContentOptions options)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);
@@ -161,28 +142,16 @@ public static partial class ImageLoader
         });
     }
 
-    public static Task<ImageMeta?> LoadImageMeta(IImageSource source, LoadImageMetaOptions options)
+    public static async Task<OperationResult<ImageMeta>> LoadImageMeta(IImageSource source, LoadImageMetaOptions options)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);
 
-        options = options.Clone();
-        ImageLoaderScheduler.Request request = new()
-        {
-            Group = options.SchedulerGroup ?? source.PreferredSchedulerGroup,
-            Priority = options.Priority,
-            Uri = source.Uri,
-            Sequence = ImageLoaderScheduler.NewSequence(),
-            Token = options.Token,
-        };
-        return TaskDispatcher.DefaultThreadPool.SubmitAsync(async () =>
-        {
-            using ImageLoaderContext context = new(source);
-            return await GetImageMeta(context, request);
-        });
+        using ImageLoaderContext context = new(source);
+        return await LoadImageMeta(context, options);
     }
 
-    public static Task<ImageMeta?> LoadImageMeta(ImageLoaderContext loaderContext, LoadImageMetaOptions options)
+    public static Task<OperationResult<ImageMeta>> LoadImageMeta(ImageLoaderContext loaderContext, LoadImageMetaOptions options)
     {
         ArgumentNullException.ThrowIfNull(loaderContext);
         ArgumentNullException.ThrowIfNull(options);
@@ -197,36 +166,36 @@ public static partial class ImageLoader
             Token = options.Token,
         };
         return TaskDispatcher.DefaultThreadPool.SubmitAsync(
-            () => GetImageMeta(loaderContext, request));
+            () => GetImageMetaCore(loaderContext, request));
     }
 
-    private static async Task<ImageContent?> LoadImageContentCore(ImageLoaderContext context, ImageLoaderScheduler.Request request)
+    private static async Task<OperationResult<ImageContent>> LoadImageContentCore(ImageLoaderContext context, ImageLoaderScheduler.Request request)
     {
         Stream? stream = await context.GetSourceStream(request);
         if (stream is null)
         {
-            return null;
+            return OperationResult<ImageContent>.Failure("Failed to open the image stream.");
         }
 
-        ImageMeta? meta = await GetImageMeta(context, request);
+        OperationResult<ImageMeta> metaResult = await GetImageMetaCore(context, request);
 
         if (stream.CanSeek)
         {
             stream.Position = 0;
         }
 
-        return new ImageContent(stream, meta);
+        return OperationResult<ImageContent>.Success(new ImageContent(stream, metaResult.IsSuccessful ? metaResult.Result : null));
     }
 
-    private static async Task<ImageMeta?> GetImageMeta(ImageLoaderContext context, ImageLoaderScheduler.Request request)
+    private static async Task<OperationResult<ImageMeta>> GetImageMetaCore(ImageLoaderContext context, ImageLoaderScheduler.Request request)
     {
         ImageCacheDatabase.CacheRecord? record = await context.GetOrCreateCache();
         if (record is null)
         {
-            return null;
+            return OperationResult<ImageMeta>.Failure("Cache record is null");
         }
 
-        return await record.Enqueue(async () =>
+        ImageMeta? meta = await record.Enqueue(async () =>
         {
             string? fingerprint = await context.GetValidationFingerprint();
             ImageMeta? meta = CreateImageMetaFromCacheRecord(record, fingerprint);
@@ -255,6 +224,13 @@ public static partial class ImageLoader
 
             return meta;
         });
+
+        if (meta is null)
+        {
+            return OperationResult<ImageMeta>.Failure("Failed to get the image meta.");
+        }
+
+        return OperationResult<ImageMeta>.Success(meta);
     }
 
     private static ImageMeta? CreateImageMetaFromCacheRecord(ImageCacheDatabase.CacheRecord record, string? fingerprint)
@@ -313,6 +289,18 @@ public static partial class ImageLoader
             return false;
         }
 
+        bool TryReadBoolExt(string key, out bool value)
+        {
+            string? valueString = record.GetExt(key);
+            if (!string.IsNullOrEmpty(valueString) && bool.TryParse(valueString, out value))
+            {
+                return true;
+            }
+
+            value = false;
+            return false;
+        }
+
         if (!TryReadIntExt(ImageCacheExt.IMAGE_META_WIDTH, out int width))
         {
             return null;
@@ -353,6 +341,11 @@ public static partial class ImageLoader
             return null;
         }
 
+        if (!TryReadBoolExt(ImageCacheExt.IMAGE_META_IS_VECTOR, out bool isVector))
+        {
+            return null;
+        }
+
         return new ImageMeta
         {
             Width = width,
@@ -362,27 +355,35 @@ public static partial class ImageLoader
             Format = decoderName,
             BitsPerPixel = bitsPerPixel,
             Size = size,
-            FrameCount = frameCount
+            FrameCount = frameCount,
+            IsVector = isVector,
         };
     }
 
-    private static async Task<bool> LoadImageCore(ImageLoaderContext context, LoadImageOptions options, ImageLoaderScheduler.Request request)
+    private static async Task<OperationResult<DecodedImageModel>> LoadImageCore(ImageLoaderContext context, LoadImageOptions options, ImageLoaderScheduler.Request request)
     {
         if (request.IsCancellationRequested)
         {
-            return false;
+            return OperationResult<DecodedImageModel>.Failure("The image load was cancelled.");
         }
 
         long startTime = GetCurrentTick();
 
-        ImageMeta? meta = await GetImageMeta(context, request);
-        if (meta is null || request.IsCancellationRequested)
+        OperationResult<ImageMeta> metaResult = await GetImageMetaCore(context, request);
+        if (!metaResult.IsSuccessful)
         {
-            return false;
+            return OperationResult<DecodedImageModel>.Failure(metaResult);
         }
 
+        if (request.IsCancellationRequested)
+        {
+            return OperationResult<DecodedImageModel>.Failure("The image load was cancelled.");
+        }
+
+        ImageMeta meta = metaResult.Result;
+
         Size originalSize = new(meta.Width, meta.Height);
-        bool isVector = await context.GetIsVector();
+        bool isVector = meta.IsVector;
         CalculateDesiredDimension(
             options.DecodeWidth,
             options.DecodeHeight,
@@ -399,14 +400,14 @@ public static partial class ImageLoader
             if (imageCache is null)
             {
                 Logger.F(TAG, "Image cache is null");
-                return false;
+                return OperationResult<DecodedImageModel>.Failure("Image cache is null");
             }
 
             ImageCacheDatabase.CacheRecord? record = await context.GetOrCreateCache();
             if (record is null)
             {
                 Logger.F(TAG, "Cache record is null");
-                return false;
+                return OperationResult<DecodedImageModel>.Failure("Cache record is null");
             }
 
             string? fingerprint = await context.GetValidationFingerprint();
@@ -460,7 +461,7 @@ public static partial class ImageLoader
                                 record);
                         }
 
-                        IVectorImageService? vectorService = await context.GetVectorService();
+                        IVectorImageService? vectorService = isVector ? await context.GetVectorService() : null;
                         if (vectorService is not null)
                         {
                             var device = CanvasDevice.GetSharedDevice();
@@ -514,7 +515,7 @@ public static partial class ImageLoader
 
             if (tuple is null)
             {
-                return false;
+                return OperationResult<DecodedImageModel>.Failure("Failed to create the image source.");
             }
 
             createFunc = tuple.Item1;
@@ -531,7 +532,7 @@ public static partial class ImageLoader
 
         sDecodeQueue.Enqueue(decodingItem);
         ScheduleDecoding();
-        return true;
+        return await decodingItem.Completion.Task;
     }
 
     private static void CalculateDesiredDimension(
@@ -670,7 +671,7 @@ public static partial class ImageLoader
         }
 
         SoftwareBitmap? thumbnailBitmap;
-        IVectorImageService? vectorService = await context.GetVectorService();
+        IVectorImageService? vectorService = isVector ? await context.GetVectorService() : null;
         if (vectorService is not null)
         {
             thumbnailBitmap = await vectorService.CreateSoftwareBitmap(thumbnailSize.Width, thumbnailSize.Height);
@@ -807,23 +808,24 @@ public static partial class ImageLoader
             // Only responsible for rendering tasks that have been queued before this point
             while (sDecodeQueue.TryDequeue(out DecodingImageItem? item))
             {
-                DecodedImageModel? result;
+                OperationResult<DecodedImageModel> result;
                 try
                 {
                     result = await PerformDecoding(item);
                 }
-                finally
+                catch (Exception ex)
+                {
+                    Logger.F(TAG, ex);
+                    result = OperationResult<DecodedImageModel>.Failure(ex);
+                }
+
+                try
                 {
                     item.CleanupAction();
                 }
-
-                if (result is not null)
+                finally
                 {
-                    item.Options.Handler.OnSuccess(result);
-                }
-                else
-                {
-                    item.Options.Handler.OnFailure();
+                    item.Completion.SetResult(result);
                 }
 
                 // Keep main thread responsive
@@ -840,11 +842,11 @@ public static partial class ImageLoader
         }, DispatcherQueuePriority.Low);
     }
 
-    private static async Task<DecodedImageModel?> PerformDecoding(DecodingImageItem item)
+    private static async Task<OperationResult<DecodedImageModel>> PerformDecoding(DecodingImageItem item)
     {
         if (item.Options.Token.IsCancellationRequested)
         {
-            return null;
+            return OperationResult<DecodedImageModel>.Failure("The image load was cancelled.");
         }
 
         DecodedImageModel result;
@@ -855,15 +857,15 @@ public static partial class ImageLoader
         catch (Exception ex)
         {
             Logger.F(TAG, ex);
-            return null;
+            return OperationResult<DecodedImageModel>.Failure(ex);
         }
 
         if (item.Options.Token.IsCancellationRequested)
         {
-            return null;
+            return OperationResult<DecodedImageModel>.Failure("The image load was cancelled.");
         }
 
-        return result;
+        return OperationResult<DecodedImageModel>.Success(result);
     }
 
     private static LRUCache? GetImageLRUCache()
@@ -1011,5 +1013,6 @@ public static partial class ImageLoader
         public required Action CleanupAction;
         public required LoadImageOptions Options;
         public long StartTime;
+        public TaskCompletionSource<OperationResult<DecodedImageModel>> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 }

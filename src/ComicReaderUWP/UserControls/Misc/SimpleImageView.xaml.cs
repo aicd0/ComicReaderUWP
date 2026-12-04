@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using ComicReaderUWP.Common.Constants;
 using ComicReaderUWP.Common.Storage;
 using ComicReaderUWP.Common.Utils;
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Imaging;
 using ComicReaderUWP.Helpers.Imaging;
@@ -32,7 +33,7 @@ internal partial class SimpleImageView : UserControl
 
     private static void OnImageSourceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        ((SimpleImageView)sender).LoadSource();
+        ((SimpleImageView)sender).LoadMeta();
     }
 
     public static readonly DependencyProperty ImageUriProperty = DependencyProperty.Register(
@@ -43,7 +44,7 @@ internal partial class SimpleImageView : UserControl
 
     private static void OnImageUriChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        ((SimpleImageView)sender).LoadSource();
+        ((SimpleImageView)sender).LoadMeta();
     }
 
     public static readonly DependencyProperty StretchProperty = DependencyProperty.Register(
@@ -72,8 +73,8 @@ internal partial class SimpleImageView : UserControl
         // Priority only decides the order of a load that has not finished yet; a displayed picture needs nothing.
         if (view.ImageHolder.Source is null)
         {
-            view._loadImageSession.Next();
-            view._imageSize = new(0, 0);
+            view._imageSession.Next();
+            view._loadingImageRequest = null;
             view.RequestReload();
         }
     }
@@ -93,21 +94,22 @@ internal partial class SimpleImageView : UserControl
         return File.Exists(uri) ? new LocalFileImageSource(uri) : null;
     }
 
+    private ImageLoaderContext? _loaderContext = null;
     private bool _isLoaded = false;
 
-    private readonly CancellationSession _loadImageSession = new();
+    private readonly CancellationSession _metaSession = new();
+    private string? _loadingMetaUri = null;
+    private string? _loadedMetaUri = null;
+    private IImageSource? _source = null;
+    private Size? _originalSize = null;
+
+    private readonly CancellationSession _imageSession = new();
     private bool _reloadPosted = false;
     private bool _reloadPending = false;
     private long _lastReloadTick = 0;
     private Size _availableSize = new(0, 0);
-    private int _imageHash = 0;
-    private Size _imageSize = new(0, 0);
-
-    private ImageLoaderContext? _loaderContext = null;
-    private readonly CancellationSession _sourceSession = new();
-    private string? _uri = null;
-    private IImageSource? _source = null;
-    private Size? _originalSize = null;
+    private ImageRequest? _loadingImageRequest = null;
+    private ImageRequest? _shownImageRequest = null;
 
     public SimpleImageView()
     {
@@ -150,12 +152,12 @@ internal partial class SimpleImageView : UserControl
         _isLoaded = IsLoaded;
         if (_isLoaded)
         {
-            LoadSource();
+            LoadMeta();
             RequestReload();
         }
         else
         {
-            ReleaseLoadState();
+            CancelRequests();
         }
     }
 
@@ -176,7 +178,7 @@ internal partial class SimpleImageView : UserControl
     // Loading
     //
 
-    private void LoadSource()
+    private void LoadMeta()
     {
         if (!_isLoaded)
         {
@@ -185,24 +187,23 @@ internal partial class SimpleImageView : UserControl
 
         IImageSource? source = ImageSource;
         string? uri = source is null ? ImageUri : source.Uri;
-        if (_uri == uri)
+        string? currentUri = _loadingMetaUri ?? _loadedMetaUri;
+        if (uri == currentUri)
         {
             return;
         }
 
-        ReleaseLoadState();
-        _sourceSession.Next();
-        _uri = uri;
-        _source = null;
-        _originalSize = null;
+        CancelRequests();
+        UnloadMeta();
         UnloadImage();
+        _loadingMetaUri = uri;
 
         if (string.IsNullOrEmpty(uri))
         {
             return;
         }
 
-        CancellationSession.IToken token = _sourceSession.Token;
+        CancellationSession.IToken token = _metaSession.Token;
 
         CoroutineUtils.Run(async () =>
         {
@@ -214,20 +215,24 @@ internal partial class SimpleImageView : UserControl
             }
 
             ImageLoaderContext loaderContext = new(source);
-            ImageMeta? meta = await ImageLoader.LoadImageMeta(loaderContext, new()
+            OperationResult<ImageMeta> metaResult = await ImageLoader.LoadImageMeta(loaderContext, new()
             {
                 Token = token,
             });
 
-            if (meta is null || token.IsCancellationRequested)
+            if (!metaResult.IsSuccessful || token.IsCancellationRequested || _loadingMetaUri != uri)
             {
                 loaderContext.Dispose();
                 return;
             }
 
+            ImageMeta meta = metaResult.Result;
+
             _loaderContext = loaderContext;
             _source = source;
             _originalSize = new(meta.Width, meta.Height);
+            _loadedMetaUri = uri;
+            _loadingMetaUri = null;
             RequestReload();
         });
     }
@@ -306,27 +311,18 @@ internal partial class SimpleImageView : UserControl
             return;
         }
 
-        Size imageSize = _imageSize;
-        if (imageSize.Width >= 1.0 && imageSize.Height >= 1.0)
+        ImageRequest request = new(source.Uri, newImageSize);
+        ImageRequest? currentRequest = _loadingImageRequest ?? _shownImageRequest;
+        if (currentRequest is { } current && current.IsSimilarTo(request))
         {
-            double widthDiff = Math.Abs(newImageSize.Width - imageSize.Width) / imageSize.Width;
-            double heightDiff = Math.Abs(newImageSize.Height - imageSize.Height) / imageSize.Height;
-            double diff = Math.Max(widthDiff, heightDiff);
-            if (diff < 0.05)
-            {
-                return;
-            }
+            return;
         }
 
-        int newImageHash = HashCode.Combine(source.Uri, newImageSize.Width, newImageSize.Height);
-
-        _loadImageSession.Next();
+        _imageSession.Next();
         _lastReloadTick = Environment.TickCount64;
-        _imageHash = newImageHash;
-        _imageSize = newImageSize;
+        _loadingImageRequest = request;
 
-        CancellationSession.IToken token = _loadImageSession.Token;
-        IImageResultHandler handler = new WeakImageResultHandler(this, newImageHash);
+        CancellationSession.IToken token = _imageSession.Token;
 
         ImageLoaderContext? context = _loaderContext;
         _loaderContext = null;
@@ -336,26 +332,36 @@ internal partial class SimpleImageView : UserControl
             Token = token,
             DecodeWidth = newImageSize.Width,
             DecodeHeight = newImageSize.Height,
-            Handler = handler,
             Priority = ImagePriority,
         };
 
         CoroutineUtils.Run(async () =>
         {
+            OperationResult<DecodedImageModel> result;
             if (context is null)
             {
-                await ImageLoader.LoadImage(source, options);
+                result = await ImageLoader.LoadImage(source, options);
+            }
+            else
+            {
+                try
+                {
+                    result = await ImageLoader.LoadImage(context, options);
+                }
+                finally
+                {
+                    context.Dispose();
+                }
+            }
+
+            if (!result.IsSuccessful || _loadingImageRequest != request)
+            {
                 return;
             }
 
-            try
-            {
-                await ImageLoader.LoadImage(context, options);
-            }
-            finally
-            {
-                context.Dispose();
-            }
+            ImageHolder.Source = result.Result.Source;
+            _shownImageRequest = request;
+            _loadingImageRequest = null;
         });
     }
 
@@ -385,44 +391,46 @@ internal partial class SimpleImageView : UserControl
         }
     }
 
-    private void UnloadImage()
+    private void UnloadMeta()
     {
-        _loadImageSession.Next();
-        _imageHash = 0;
-        _imageSize = new(0, 0);
-        ImageHolder.Source = null;
+        _loadedMetaUri = null;
+        _source = null;
+        _originalSize = null;
     }
 
-    private void ReleaseLoadState()
+    private void UnloadImage()
     {
-        _sourceSession.Next();
+        _imageSession.Next();
+        _loadingImageRequest = null;
 
-        if (ImageHolder.Source is null)
-        {
-            _loadImageSession.Next();
-            _imageSize = new(0, 0);
-        }
+        ImageHolder.Source = null;
+        _shownImageRequest = null;
+    }
+
+    private void CancelRequests()
+    {
+        _metaSession.Next();
+        _loadingMetaUri = null;
+
+        _imageSession.Next();
+        _loadingImageRequest = null;
 
         _loaderContext?.Dispose();
         _loaderContext = null;
     }
 
-    private class WeakImageResultHandler(SimpleImageView view, int imageHash) : IImageResultHandler
+    private readonly record struct ImageRequest(string Uri, Size TargetSize)
     {
-        private readonly WeakReference<SimpleImageView> _imageViewRef = new(view);
-
-        public void OnSuccess(DecodedImageModel result)
+        public bool IsSimilarTo(ImageRequest other)
         {
-            if (!_imageViewRef.TryGetTarget(out SimpleImageView? view) || view._imageHash != imageHash)
+            if (Uri != other.Uri)
             {
-                return;
+                return false;
             }
 
-            view.ImageHolder.Source = result.Source;
-        }
-
-        public void OnFailure()
-        {
+            double widthDiff = Math.Abs(other.TargetSize.Width - TargetSize.Width) / TargetSize.Width;
+            double heightDiff = Math.Abs(other.TargetSize.Height - TargetSize.Height) / TargetSize.Height;
+            return Math.Max(widthDiff, heightDiff) < 0.05;
         }
     }
 }

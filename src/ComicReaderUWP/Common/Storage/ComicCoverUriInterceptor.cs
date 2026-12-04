@@ -12,16 +12,18 @@ using ComicReaderUWP.Data.Models.Comic;
 
 namespace ComicReaderUWP.Common.Storage;
 
-internal sealed class ComicImageUriInterceptor : IResourceUriInterceptor
+internal sealed class ComicCoverUriInterceptor : IResourceUriInterceptor
 {
-    private const string HOST = "ComicImage";
+    private const string HOST = "ComicCover";
+    private const string LEGACY_HOST = "ComicImage";
     private const string QUERY_COMIC_ID = "id";
     private const string QUERY_INDEX = "index";
 
     public bool TryParse(Uri uri, [NotNullWhen(true)] out IResourceUriHandler? handler)
     {
         handler = null;
-        if (!uri.Host.Equals(HOST, StringComparison.OrdinalIgnoreCase))
+        if (!uri.Host.Equals(HOST, StringComparison.OrdinalIgnoreCase) &&
+            !uri.Host.Equals(LEGACY_HOST, StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }

@@ -1,0 +1,65 @@
+name: Feature request
+description: Propose a new feature or improvement for Comic Reader UWP.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an idea for Comic Reader UWP!
+
+        Please search the existing issues first to see whether a similar request already exists.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched the existing issues and this feature has not been requested yet.
+          required: true
+  - type: textarea
+    id: problem-statement
+    attributes:
+      label: Problem statement
+      description: What problem are we trying to solve? Who is the target audience? Is there a customer need or pain point we need to remedy? Is there a business goal or metric we are trying to improve? Do we have a hypothesis we want to prove or disprove?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or user insights
+      description: Why should we do this? Potential sources of data include GitHub issues, feedback from other users, requests from other teams, telemetry data, user research, and market or competitive research.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How will the solution or feature help us solve the problem? How will it meet the target audience's needs? If there are business goals or metrics, how does this improve them?
+    validations:
+      required: true
+  - type: textarea
+    id: goals
+    attributes:
+      label: Goals
+      description: What you want to accomplish with this feature. A typical example is "User can perform some task".
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: Non-goals
+      description: Things we are explicitly not doing or supporting, or that are out of scope, including the reasons why.
+  - type: textarea
+    id: low-fidelity-concept
+    attributes:
+      label: Low-fidelity concept
+      description: Show as much of the experience as needed to explain the idea. This can be as simple as a napkin drawing, but can also be a code prototype or a design comp. Keep it simple at this stage, as it can be refined later during pre-production.
+  - type: dropdown
+    id: requested-assignment
+    attributes:
+      label: Requested assignment
+      description: |
+        Some people just want to suggest an idea and let someone else implement it, while others want to implement it themselves.
+        Both are completely okay. Feature requests with someone willing to implement them are likely to be prioritized for review.
+      options:
+        - I'm just suggesting this idea; I don't plan to implement it.
+        - I would like to implement this feature myself.
+      default: 0
+    validations:
+      required: true

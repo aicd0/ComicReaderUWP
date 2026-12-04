@@ -13,6 +13,7 @@ using ComicReaderUWP.Common.Constants;
 using ComicReaderUWP.Common.Models.F8;
 using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.DebugTools;
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Imaging;
@@ -358,11 +359,13 @@ internal partial class ReaderImageCompositor : IDisposable
                     }
                 }
 
-                return await ImageLoader.LoadImageContent(source.Source, new()
+                OperationResult<ImageContent> contentResult = await ImageLoader.LoadImageContent(source.Source, new()
                 {
                     Priority = ImageLoadingPriority.READER_IMAGE,
                     Token = token,
                 });
+
+                return contentResult.IsSuccessful ? contentResult.Result : null;
             }
             catch (Exception ex)
             {
@@ -444,17 +447,18 @@ internal partial class ReaderImageCompositor : IDisposable
             }
             else
             {
-                using ImageContent? content = await ImageLoader.LoadImageContent(source.Source, new()
+                OperationResult<ImageContent> contentResult = await ImageLoader.LoadImageContent(source.Source, new()
                 {
                     Priority = ImageLoadingPriority.READER_IMAGE,
                 });
 
-                if (content is null)
+                if (!contentResult.IsSuccessful)
                 {
                     Logger.W(TAG, $"Decode failed (Cannot open stream) (name={Name}-{item.Index}, uri={item.Source?.Source.Uri})");
                     return;
                 }
 
+                using ImageContent content = contentResult.Result;
                 newBitmap = await DecodeImage(content);
             }
         }
