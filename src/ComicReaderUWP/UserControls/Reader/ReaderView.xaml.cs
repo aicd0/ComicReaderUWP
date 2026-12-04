@@ -1573,10 +1573,9 @@ internal partial class ReaderView : UserControl
 
     #region Pointer Event Handlers
 
-    private bool _pointerDown = false;
     private bool _isInInertiaTranslation = false;
-    private PointerPoint? _initiatePointerPoint;
-    private PointerPoint? _lastPointerPoint;
+    private readonly HashSet<uint> _gesturePointerIds = [];
+    private Windows.Foundation.Point? _lastPointerPosition;
 
     private void OnReaderPointerPressed(object sender, PointerRoutedEventArgs e)
     {
@@ -1591,104 +1590,88 @@ internal partial class ReaderView : UserControl
 
     private void OnReaderPointerReleased(object sender, PointerRoutedEventArgs e)
     {
-        ((UIElement)sender).ReleasePointerCapture(e.Pointer);
         OnReaderPointerEvent(PointerEventType.Released, e);
+        ((UIElement)sender).ReleasePointerCapture(e.Pointer);
     }
 
     private void OnReaderPointerCanceled(object sender, PointerRoutedEventArgs e)
     {
+        OnReaderPointerEvent(PointerEventType.Cancelled, e);
         ((UIElement)sender).ReleasePointerCapture(e.Pointer);
+    }
+
+    private void OnReaderPointerCaptureLost(object sender, PointerRoutedEventArgs e)
+    {
         OnReaderPointerEvent(PointerEventType.Cancelled, e);
     }
 
     private void OnReaderPointerEvent(PointerEventType type, PointerRoutedEventArgs e)
     {
         PointerPoint pointerPoint = e.GetCurrentPoint(_gestureReference);
-        PointerPoint? lastPointerPoint = _lastPointerPoint;
-        _lastPointerPoint = pointerPoint;
+        uint pointerId = e.Pointer.PointerId;
+        Windows.Foundation.Point? lastPosition = _lastPointerPosition;
+        _lastPointerPosition = pointerPoint.Position;
 
         switch (type)
         {
             case PointerEventType.Pressed:
-                _pointerDown = true;
-                _initiatePointerPoint = pointerPoint;
-                if (pointerPoint.Properties.IsMiddleButtonPressed)
                 {
-                    StopMiddleButtonAutoScrolling();
-                    StartMiddleButtonAutoScrolling(pointerPoint.Position);
-                }
-                else if (_isMiddleButtonAutoScrolling)
-                {
-                    _initiatePointerPoint = null; // Suppress future events
-                    StopMiddleButtonAutoScrolling();
-                }
-
-                break;
-            case PointerEventType.Moved:
-                if (lastPointerPoint?.Position == pointerPoint.Position)
-                {
-                    return;
-                }
-
-                if (e.Pointer.PointerDeviceType == PointerDeviceType.Mouse && AppSettingsModel.AutoHideCursor)
-                {
-                    ShowCursor();
-                    HideCursorDelayed(3000);
-                }
-
-                UpdateMiddleButtonAutoScrolling(pointerPoint.Position);
-                break;
-            case PointerEventType.Released:
-            case PointerEventType.Cancelled:
-                _pointerDown = false;
-                break;
-            default:
-                break;
-        }
-
-        PointerPoint? initiatePointerPoint = _initiatePointerPoint;
-        if (initiatePointerPoint is null)
-        {
-            return;
-        }
-
-        if (!initiatePointerPoint.Properties.IsMiddleButtonPressed)
-        {
-            switch (type)
-            {
-                case PointerEventType.Pressed:
-                    _gestureRecognizer.ProcessDownEvent(pointerPoint);
-                    break;
-                case PointerEventType.Moved:
+                    if (pointerPoint.Properties.IsMiddleButtonPressed)
                     {
-                        IList<PointerPoint> points = e.GetIntermediatePoints(_gestureReference);
-                        _gestureRecognizer.ProcessMoveEvents(points);
+                        StopMiddleButtonAutoScrolling();
+                        StartMiddleButtonAutoScrolling(pointerPoint.Position);
+                        break;
                     }
 
+                    if (_isMiddleButtonAutoScrolling)
+                    {
+                        StopMiddleButtonAutoScrolling();
+                        break;
+                    }
+
+                    _gesturePointerIds.Add(pointerId);
+                    _gestureRecognizer.ProcessDownEvent(pointerPoint);
                     break;
-                case PointerEventType.Released:
-                case PointerEventType.Cancelled:
+                }
+            case PointerEventType.Moved:
+                {
+                    if (lastPosition == pointerPoint.Position)
+                    {
+                        return;
+                    }
+
+                    if (e.Pointer.PointerDeviceType == PointerDeviceType.Mouse && AppSettingsModel.AutoHideCursor)
+                    {
+                        ShowCursor();
+                        HideCursorDelayed(3000);
+                    }
+
+                    UpdateMiddleButtonAutoScrolling(pointerPoint.Position);
+
+                    if (!_gesturePointerIds.Contains(pointerId))
+                    {
+                        return;
+                    }
+
+                    _gestureRecognizer.ProcessMoveEvents(pointerPoint);
+                    break;
+                }
+            case PointerEventType.Released:
+            case PointerEventType.Cancelled:
+                {
+                    if (!_gesturePointerIds.Remove(pointerId))
+                    {
+                        return;
+                    }
+
                     _gestureRecognizer.ProcessUpEvent(pointerPoint);
-                    if (!_gestureRecognizer.AutoProcessInertia)
+                    if (!_gestureRecognizer.AutoProcessInertia && _gesturePointerIds.Count == 0)
                     {
                         _gestureRecognizer.CompleteGesture();
                     }
 
                     break;
-                default:
-                    break;
-            }
-        }
-
-        switch (type)
-        {
-            case PointerEventType.Pressed:
-            case PointerEventType.Moved:
-                break;
-            case PointerEventType.Released:
-            case PointerEventType.Cancelled:
-                _initiatePointerPoint = null;
-                break;
+                }
             default:
                 break;
         }
@@ -1714,7 +1697,7 @@ internal partial class ReaderView : UserControl
 
     private void OnReaderManipulationUpdated(object sender, ManipulationUpdatedEventArgs e)
     {
-        bool inertia = !_pointerDown;
+        bool inertia = _gesturePointerIds.Count == 0;
         _isInInertiaTranslation = inertia;
 
         double dx = e.Delta.Translation.X;

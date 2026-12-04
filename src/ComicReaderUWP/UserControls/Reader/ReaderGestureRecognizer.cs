@@ -90,11 +90,16 @@ internal class ReaderGestureRecognizer
         }
     }
 
-    public void ProcessMoveEvents(IList<PointerPoint> value)
+    public void ProcessMoveEvents(PointerPoint value)
     {
+        // The recognizer expects the moves of one contact frame per call. A coalesced history of
+        // several points (which the app produces whenever it falls behind) makes it reject the
+        // whole batch with INPUT_E_OUT_OF_ORDER (0x80400000), so only the current point is passed.
+        IList<PointerPoint> points = [value];
+
         try
         {
-            _gestureRecognizer.ProcessMoveEvents(value);
+            _gestureRecognizer.ProcessMoveEvents(points);
         }
         catch (ArgumentException ex)
         {

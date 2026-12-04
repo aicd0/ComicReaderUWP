@@ -26,6 +26,7 @@
                                 CornerRadius="{TemplateBinding CornerRadius}"
                                 ManipulationMode="All"
                                 PointerCanceled="OnReaderPointerCanceled"
+                                PointerCaptureLost="OnReaderPointerCaptureLost"
                                 PointerMoved="OnReaderPointerMoved"
                                 PointerPressed="OnReaderPointerPressed"
                                 PointerReleased="OnReaderPointerReleased"
