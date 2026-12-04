@@ -12,6 +12,7 @@ using ComicReaderUWP.Common.Localization;
 using ComicReaderUWP.Common.Models.F8;
 using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.DebugTools;
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Imaging;
@@ -880,7 +881,7 @@ internal partial class ReaderView : UserControl
 
             async Task<ImageMeta?> LoadMetaAsync(IImageSource image)
             {
-                Task<ImageMeta?> task = ImageLoader.LoadImageMeta(image, new()
+                Task<OperationResult<ImageMeta>> task = ImageLoader.LoadImageMeta(image, new()
                 {
                     Priority = ImageLoadingPriority.READER_IMAGE,
                     Token = token,
@@ -901,7 +902,8 @@ internal partial class ReaderView : UserControl
                     }
                 }
 
-                return await task;
+                OperationResult<ImageMeta> result = await task;
+                return result.IsSuccessful ? result.Result : null;
             }
 
             for (int i = startIndex; i < images.Count; i++)

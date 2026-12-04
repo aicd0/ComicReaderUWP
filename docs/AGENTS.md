@@ -4,6 +4,10 @@
 
 - Clear the thing out before summarizing it. Say what matters and stop: no account of how you got there, no unrelated
   detail, no restating the question, no restating this rule. One sentence when one sentence does.
+- Do not reach a conclusion too hastily. Gather as much context as possible before making or proposing a decision or a
+  solution. Details matter. A user asking for a solution always means the context is complicated and the solution is
+  not simple, sometimes even a tradeoff. Throwing an immature solution at the user without discussing it wastes their
+  time.
 
 ## Coding
 

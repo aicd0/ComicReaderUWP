@@ -3,6 +3,7 @@
 
 using System.Collections.Concurrent;
 
+using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Imaging;
 
 namespace ComicReaderUWP.Core.Tests.Imaging;
@@ -61,8 +62,8 @@ public class ImageLoaderOrderingTest
         (TaskCompletionSource<Stream?> release, Task blocking) = await BlockDeviceAsync(group);
         try
         {
-            Task<ImageContent?> earlierTask = ImageLoader.LoadImageContent(earlier, new() { SchedulerGroup = group });
-            Task<ImageContent?> laterTask = ImageLoader.LoadImageContent(later, new() { SchedulerGroup = group });
+            Task<OperationResult<ImageContent>> earlierTask = ImageLoader.LoadImageContent(earlier, new() { SchedulerGroup = group });
+            Task<OperationResult<ImageContent>> laterTask = ImageLoader.LoadImageContent(later, new() { SchedulerGroup = group });
 
             // The later request is the one that reaches the device queue first: the earlier one is still opening.
             await TestTiming.WaitUntilAsync(() => ImageLoaderScheduler.HasBufferRequest(later.Uri),
@@ -95,7 +96,7 @@ public class ImageLoaderOrderingTest
         (TaskCompletionSource<Stream?> release, Task blocking) = await BlockDeviceAsync(group);
         try
         {
-            Task<ImageContent?> previewTask = ImageLoader.LoadImageContent(preview, new()
+            Task<OperationResult<ImageContent>> previewTask = ImageLoader.LoadImageContent(preview, new()
             {
                 SchedulerGroup = group,
                 Priority = PREVIEW_PRIORITY,
@@ -103,7 +104,7 @@ public class ImageLoaderOrderingTest
             await TestTiming.WaitUntilAsync(() => ImageLoaderScheduler.HasBufferRequest(preview.Uri),
                 "the preview should have queued its read");
 
-            Task<ImageContent?> readerTask = ImageLoader.LoadImageContent(reader, new()
+            Task<OperationResult<ImageContent>> readerTask = ImageLoader.LoadImageContent(reader, new()
             {
                 SchedulerGroup = group,
                 Priority = READER_PRIORITY,
@@ -149,12 +150,15 @@ public class ImageLoaderOrderingTest
         return (release, blocking);
     }
 
-    private static async Task FinishAsync(params Task<ImageContent?>[] tasks)
+    private static async Task FinishAsync(params Task<OperationResult<ImageContent>>[] tasks)
     {
-        foreach (Task<ImageContent?> task in tasks)
+        foreach (Task<OperationResult<ImageContent>> task in tasks)
         {
-            ImageContent? content = await task.WaitAsync(Timeout);
-            content?.Dispose();
+            OperationResult<ImageContent> result = await task.WaitAsync(Timeout);
+            if (result.IsSuccessful)
+            {
+                result.Result.Dispose();
+            }
         }
     }
 

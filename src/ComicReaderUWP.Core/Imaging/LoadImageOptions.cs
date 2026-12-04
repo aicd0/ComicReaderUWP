@@ -8,7 +8,6 @@ namespace ComicReaderUWP.Core.Imaging;
 public class LoadImageOptions
 {
     public required CancellationSession.IToken Token { get; set; }
-    public required IImageResultHandler Handler { get; set; }
     public double DecodeWidth { get; set; }
     public double DecodeHeight { get; set; }
     public ImageLoaderSchedulerGroup? SchedulerGroup { get; set; }
@@ -19,7 +18,6 @@ public class LoadImageOptions
         return new()
         {
             Token = Token,
-            Handler = Handler,
             DecodeWidth = DecodeWidth,
             DecodeHeight = DecodeHeight,
             SchedulerGroup = SchedulerGroup,

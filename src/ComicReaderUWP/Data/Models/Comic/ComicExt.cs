@@ -45,6 +45,6 @@ internal static class ComicExt
             return comic.GetExt(COVER_IMAGE);
         }
 
-        return comic.IsExternal ? null : ResourceUri.CreateComicImage(comic.Id, coverIndex).ToString();
+        return comic.IsExternal ? null : ResourceUri.CreateComicCover(comic.Id, coverIndex).ToString();
     }
 }

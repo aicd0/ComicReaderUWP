@@ -110,7 +110,7 @@ internal sealed partial class ImageMemoryCache
 
         if (claimed)
         {
-            _ = ReadAsync(key, request, pending);
+            await ReadAsync(key, request, pending);
         }
         else
         {
@@ -188,7 +188,16 @@ internal sealed partial class ImageMemoryCache
         long startTime = Stopwatch.GetTimestamp();
         try
         {
-            byte[]? buffer = await ReadAllAsync(request);
+            byte[]? buffer;
+            try
+            {
+                buffer = await ReadAllAsync(request);
+            }
+            catch (Exception ex)
+            {
+                Logger.E(TAG, ex);
+                return;
+            }
 
             if (buffer is null || buffer.Length == 0)
             {
@@ -213,10 +222,6 @@ internal sealed partial class ImageMemoryCache
             }
 
             LogRead(key, buffer.Length, Stopwatch.GetElapsedTime(startTime), consumers, cachedBytes, request.Priority);
-        }
-        catch (Exception ex)
-        {
-            Logger.E(TAG, ex);
         }
         finally
         {

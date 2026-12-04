@@ -497,7 +497,7 @@ internal static class MenuFlyoutItemsCreator
                             ComicModel comic = comics[0];
                             int coverIndex = ComicExt.GetCoverIndex(comic);
                             collection.SetExt(ComicExt.COVER_INDEX, coverIndex.ToString(CultureInfo.InvariantCulture));
-                            collection.SetExt(ComicExt.COVER_IMAGE, ResourceUri.CreateComicImage(comic.Id, coverIndex).ToString());
+                            collection.SetExt(ComicExt.COVER_IMAGE, ResourceUri.CreateComicCover(comic.Id, coverIndex).ToString());
                             await collection.FlushExt();
                         }
                     });
