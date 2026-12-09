@@ -75,6 +75,15 @@
                                 Text="{x:Bind ViewModel.Title, Mode=OneWay}"
                                 TextTrimming="CharacterEllipsis"
                                 TextWrapping="Wrap" />
+                            <!--  Release date  -->
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                FontSize="14"
+                                FontWeight="SemiLight"
+                                IsTextSelectionEnabled="True"
+                                Text="{x:Bind ViewModel.ReleaseDateText, Mode=OneWay}"
+                                TextWrapping="Wrap"
+                                Visibility="{x:Bind ViewModel.ReleaseDateText, Converter={StaticResource StringToVisibilityConverter}, Mode=OneWay}" />
                             <!--  Description  -->
                             <TextBlock
                                 Margin="0,8,0,0"
