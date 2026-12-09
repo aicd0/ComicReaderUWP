@@ -21,6 +21,7 @@ using ComicReaderUWP.Core.Common.Lifecycle;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Imaging;
 using ComicReaderUWP.Data.Models.Comic;
+using ComicReaderUWP.Data.Models.Favorite;
 using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Data.Models.Playback;
 using ComicReaderUWP.Helpers.Imaging;
@@ -371,7 +372,7 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
             }
             else
             {
-                FavoriteModel.Instance.RemoveWithId(comic.Id, true);
+                FavoriteModel.Instance.RemoveWithComicId(comic.Id, true);
             }
         }
     }
@@ -890,7 +891,7 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
 
     private void UpdateFavoriteStatusInternal(ComicModel comic)
     {
-        bool isFavorite = !comic.IsExternal && FavoriteModel.Instance.FromId(comic.Id) != null;
+        bool isFavorite = !comic.IsExternal && FavoriteModel.Instance.Contains(comic.Id);
         SetIsFavorite(isFavorite, false);
     }
 

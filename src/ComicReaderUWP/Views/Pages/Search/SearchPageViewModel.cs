@@ -170,10 +170,11 @@ internal partial class SearchPageViewModel : INotifyPropertyChanged
                         Route route = OpenComicHelper.GetComicRoute(comic, playlist: playlist);
                         OpenComicHelper.OpenComic(_actionHandler, route);
                     },
-                    OnRequestContextFlyoutAsync = model =>
+                    OnRequestContextFlyoutAsync = async model =>
                     {
-                        IEnumerable<ComicModel>? selection = ComicSelection.IsSelectMode ? ComicSelection.GetSelectedComics() : null;
-                        return MenuFlyoutItemsCreator.CreateComicMenuItems(
+                        IEnumerable<ComicModel>? selection = ComicSelection.IsSelectMode ?
+                            await ComicSelection.GetSelectedComics() : null;
+                        return await MenuFlyoutItemsCreator.CreateComicMenuItems(
                             _actionHandler,
                             comic,
                             playlist: playlist,

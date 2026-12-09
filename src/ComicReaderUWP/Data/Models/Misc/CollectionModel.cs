@@ -22,6 +22,14 @@ internal static class CollectionModel
     // Queries
     //
 
+    public static ICondition CreateMemberCondition(long collectionId)
+    {
+        SelectCommand subquery = SelectCommand.Create(ComicCollectionTable.Instance)
+            .AppendCondition(ComicCollectionTable.ColumnCollectionId, collectionId);
+        _ = subquery.PutQueryInt64(ComicCollectionTable.ColumnComicId);
+        return new InCondition(ColumnOrValue.FromColumn(ComicTable.ColumnId), subquery);
+    }
+
     public static async Task<IReadOnlyList<long>> GetAllCollectionIds()
     {
         return await ComicHandle.Enqueue(() =>
@@ -34,6 +42,37 @@ internal static class CollectionModel
             while (reader.Read())
             {
                 results.Add(idToken.GetValue());
+            }
+            return results;
+        });
+    }
+
+    public static async Task<List<long>> GetMemberComicIds(IEnumerable<long> collectionIds)
+    {
+        List<long> ids = [.. collectionIds.Where(x => x >= 0).Distinct()];
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await ComicHandle.Enqueue(() =>
+        {
+            List<long> results = [];
+            HashSet<long> seen = [];
+            foreach (IEnumerable<long> chunk in SqlUtils.ChunkBy(ids))
+            {
+                SelectCommand command = SelectCommand.Create(ComicCollectionTable.Instance)
+                    .AppendCondition(new InCondition(ColumnOrValue.FromColumn(ComicCollectionTable.ColumnCollectionId), chunk));
+                IReaderToken<long> comicIdToken = command.PutQueryInt64(ComicCollectionTable.ColumnComicId);
+                using SelectCommand.IReader reader = command.Execute();
+                while (reader.Read())
+                {
+                    long comicId = comicIdToken.GetValue();
+                    if (seen.Add(comicId))
+                    {
+                        results.Add(comicId);
+                    }
+                }
             }
             return results;
         });
@@ -73,14 +112,6 @@ internal static class CollectionModel
 
             return result;
         });
-    }
-
-    public static ICondition CreateMemberCondition(long collectionId)
-    {
-        SelectCommand subquery = SelectCommand.Create(ComicCollectionTable.Instance)
-            .AppendCondition(ComicCollectionTable.ColumnCollectionId, collectionId);
-        _ = subquery.PutQueryInt64(ComicCollectionTable.ColumnComicId);
-        return new InCondition(ColumnOrValue.FromColumn(ComicTable.ColumnId), subquery);
     }
 
     //

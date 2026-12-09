@@ -963,6 +963,12 @@ Démarrer en mode sans échec ?</value>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>Tout sélectionner</value>
   </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>Sans contenus</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>Avec contenus</value>
+  </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>Envoyer des commentaires</value>
   </data>

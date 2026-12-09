@@ -544,10 +544,11 @@ internal partial class HomePageViewModel : INotifyPropertyChanged
                     Route route = OpenComicHelper.GetComicRoute(comic, playlist: playlist);
                     OpenComicHelper.OpenComic(_actionHandler, route);
                 },
-                OnRequestContextFlyoutAsync = model =>
+                OnRequestContextFlyoutAsync = async model =>
                 {
-                    IReadOnlyList<ComicModel>? selectedComics = ComicSelection.IsSelectMode ? ComicSelection.GetSelectedComics() : null;
-                    return MenuFlyoutItemsCreator.CreateComicMenuItems(
+                    IReadOnlyList<ComicModel>? selectedComics = ComicSelection.IsSelectMode ?
+                        await ComicSelection.GetSelectedComics() : null;
+                    return await MenuFlyoutItemsCreator.CreateComicMenuItems(
                         _actionHandler,
                         comic,
                         playlist: playlist,

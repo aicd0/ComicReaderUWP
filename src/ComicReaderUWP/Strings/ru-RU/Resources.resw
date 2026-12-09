@@ -963,6 +963,12 @@ $plugins</value>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>Выбрать все</value>
   </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>Без содержимого</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>С содержимым</value>
+  </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>Отправить отзыв</value>
   </data>

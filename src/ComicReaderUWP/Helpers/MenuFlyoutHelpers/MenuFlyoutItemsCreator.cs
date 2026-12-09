@@ -20,6 +20,7 @@ using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Models.Comic;
+using ComicReaderUWP.Data.Models.Favorite;
 using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Data.Models.Playback;
 using ComicReaderUWP.Data.Models.TagInfo;
@@ -148,7 +149,7 @@ internal static class MenuFlyoutItemsCreator
         {
             items.Add(new SeparatorMenuFlyoutItemModel());
 
-            bool isFavorite = FavoriteModel.Instance.FromId(primaryItem.Id) != null;
+            bool isFavorite = FavoriteModel.Instance.Contains(primaryItem.Id);
             if (isFavorite)
             {
                 items.Add(new SimpleMenuFlyoutItemModel()
@@ -157,7 +158,7 @@ internal static class MenuFlyoutItemsCreator
                     Icon = new FontIconSource() { Glyph = "\uE8D9" },
                     Click = () =>
                     {
-                        FavoriteModel.Instance.BatchRemoveWithId(inLibraryItems.ConvertAll(x => x.Id));
+                        FavoriteModel.Instance.BatchRemoveWithComicIds(inLibraryItems.ConvertAll(x => x.Id));
                     },
                 });
             }
@@ -171,7 +172,7 @@ internal static class MenuFlyoutItemsCreator
                     {
                         FavoriteModel.Instance.BatchAdd(inLibraryItems.ConvertAll(x => new FavoriteModel.FavoriteItem
                         {
-                            Id = x.Id,
+                            ComicId = x.Id,
                             Title = x.Title,
                         }));
                     },

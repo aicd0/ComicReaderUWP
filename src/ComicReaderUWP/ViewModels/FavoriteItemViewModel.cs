@@ -6,14 +6,9 @@ using System.ComponentModel;
 
 using ComicReaderUWP.Common.BaseUI;
 using ComicReaderUWP.Data.Models.Comic;
+using ComicReaderUWP.Data.Models.Favorite;
 
 namespace ComicReaderUWP.ViewModels;
-
-internal enum FavoriteNodeType
-{
-    Item,
-    Filter
-};
 
 internal partial class FavoriteItemViewModel : BaseViewModel, INotifyPropertyChanged
 {
@@ -32,7 +27,7 @@ internal partial class FavoriteItemViewModel : BaseViewModel, INotifyPropertyCha
     public ComicModel? Comic { get; set; }
     public string Name { get; set; }
     public string EditingName { get; set; }
-    public long Id { get; set; }
+    public long ComicId { get; set; }
     public bool IsRenaming { get; set; }
 
     private bool _expanded;

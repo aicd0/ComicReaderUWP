@@ -22,6 +22,7 @@ using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Database.SqlHelpers;
 using ComicReaderUWP.Data.Database;
+using ComicReaderUWP.Data.Models.Favorite;
 using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Data.Models.TagInfo;
 using ComicReaderUWP.Data.Tables;
@@ -879,7 +880,7 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
             }
         });
 
-        FavoriteModel.Instance.BatchRemoveWithId([.. ids]);
+        FavoriteModel.Instance.BatchRemoveWithComicIds([.. ids]);
 
         List<Task> resourceTasks = [];
         foreach (string resourceId in resourceIds)
