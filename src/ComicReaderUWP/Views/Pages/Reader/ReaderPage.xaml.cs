@@ -44,9 +44,6 @@ internal sealed partial class ReaderPage : BasePage
 
     private const int SAVE_PREOGRESS_INTERVAL = 500;
 
-    // Can only be accessed by UI thread
-    public static IReadOnlyList<Tuple<int, string>> ActiveTabs { get; private set; } = [];
-
     private bool _gridViewModeEnabled = false;
     private bool GridViewModeEnabled
     {
@@ -92,7 +89,7 @@ internal sealed partial class ReaderPage : BasePage
     protected override void OnStart(PageBundle bundle)
     {
         base.OnStart(bundle);
-        AddToActiveTabs();
+        ActiveTabTrackers.Reader.Add(WindowId, GetMainPageAbility().TabId);
         GetMainPageAbility().SetIcon(new SymbolIconSource { Symbol = Symbol.Pictures });
         GetMainPageAbility().SetCustomCenteredNavigationBar(_readerNavigationBar);
 
@@ -140,7 +137,7 @@ internal sealed partial class ReaderPage : BasePage
     {
         base.OnResume();
         UpdateDisplayStatus();
-        AddToActiveTabs();
+        ActiveTabTrackers.Reader.Add(WindowId, GetMainPageAbility().TabId);
         SyncCurrentComic();
         GetWindowEventBus().With<PlaybackModel>(EventId.PlaybackChanged).Emit(ViewModel.Playback);
         UpdateReaderUI();
@@ -159,7 +156,7 @@ internal sealed partial class ReaderPage : BasePage
     {
         base.OnStop();
 
-        RemoveFromActiveTabs();
+        ActiveTabTrackers.Reader.Remove(WindowId, GetMainPageAbility().TabId);
         MainReaderView.Destory();
         ViewModel.Destory();
     }
@@ -373,7 +370,7 @@ internal sealed partial class ReaderPage : BasePage
             if (!isIntermediate)
             {
                 SaveProgress();
-                AddToActiveTabs();
+                ActiveTabTrackers.Reader.Add(WindowId, GetMainPageAbility().TabId);
                 SyncCurrentComic();
             }
         };
@@ -1322,57 +1319,6 @@ internal sealed partial class ReaderPage : BasePage
     private static long GetTick()
     {
         return Environment.TickCount;
-    }
-
-    private void AddToActiveTabs()
-    {
-        if (!IsStarted)
-        {
-            return;
-        }
-
-        int windowId = WindowId;
-        string tabId = GetMainPageAbility().TabId;
-
-        if (ActiveTabs.Count > 0)
-        {
-            Tuple<int, string> tab = ActiveTabs[ActiveTabs.Count - 1];
-            if (tab.Item1 == windowId && tab.Item2 == tabId)
-            {
-                return;
-            }
-        }
-
-        List<Tuple<int, string>> copy = [.. ActiveTabs];
-        for (int i = copy.Count - 1; i >= 0; i--)
-        {
-            Tuple<int, string> tab = copy[i];
-            if (tab.Item1 == windowId && tab.Item2 == tabId)
-            {
-                copy.RemoveAt(i);
-            }
-        }
-
-        copy.Add(new(windowId, tabId));
-        ActiveTabs = copy;
-    }
-
-    private void RemoveFromActiveTabs()
-    {
-        int windowId = WindowId;
-        string tabId = GetMainPageAbility().TabId;
-
-        List<Tuple<int, string>> copy = [.. ActiveTabs];
-        for (int i = copy.Count - 1; i >= 0; i--)
-        {
-            Tuple<int, string> tab = copy[i];
-            if (tab.Item1 == windowId && tab.Item2 == tabId)
-            {
-                copy.RemoveAt(i);
-            }
-        }
-
-        ActiveTabs = copy;
     }
 
     #endregion

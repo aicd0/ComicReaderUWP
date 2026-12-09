@@ -730,6 +730,9 @@
   <data name="Open" xml:space="preserve">
     <value>打開</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>開啟合集時的預設行為</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>開啟漫畫時的預設行為</value>
   </data>
@@ -742,8 +745,8 @@
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>在目前的分頁中開啟</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>在上一個作用中的閱讀器分頁中開啟</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>在上一個作用中的分頁中開啟</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>在新分頁中開啟</value>
@@ -957,6 +960,12 @@ $plugins</value>
   </data>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>全選</value>
+  </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>不含內容</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>含內容</value>
   </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>傳送回饋</value>

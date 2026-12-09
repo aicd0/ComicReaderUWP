@@ -163,6 +163,11 @@ internal sealed partial class EditComicInfoDialog : BaseContentDialog
     // Misc
     //
 
+    private string GetChangedLabel(string label, bool changed)
+    {
+        return changed ? label + " *" : label;
+    }
+
     [GeneratedRegex(@"^\d*\.?\d*$")]
     private static partial Regex RatingRegex();
 }

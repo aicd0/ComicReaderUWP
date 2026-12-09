@@ -732,6 +732,9 @@ Mit einem Klick auf „Fortfahren“ bestätigen Sie, dass Sie die Risiken verst
   <data name="Open" xml:space="preserve">
     <value>Öffnen</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>Standardverhalten beim Öffnen einer Sammlung</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>Standardverhalten beim Öffnen eines Comics</value>
   </data>
@@ -744,8 +747,8 @@ Mit einem Klick auf „Fortfahren“ bestätigen Sie, dass Sie die Risiken verst
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>Im aktuellen Tab öffnen</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>Im zuletzt aktiven Reader-Tab öffnen</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>Im zuletzt aktiven Tab öffnen</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>In neuem Tab öffnen</value>
@@ -959,6 +962,12 @@ Im abgesicherten Modus starten?</value>
   </data>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>Alles auswählen</value>
+  </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>Ohne Inhalte</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>Mit Inhalten</value>
   </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>Feedback senden</value>

@@ -732,6 +732,9 @@ $files</value>
   <data name="Open" xml:space="preserve">
     <value>開く</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>コレクションを開くときの既定の動作</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>コミックを開いたときのデフォルトの動作</value>
   </data>
@@ -744,8 +747,8 @@ $files</value>
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>現在のタブで開く</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>最後に使用したリーダータブで開く</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>最後に使用したタブで開く</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>新しいタブで開く</value>
@@ -959,6 +962,12 @@ $plugins</value>
   </data>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>すべて選択</value>
+  </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>内容なし</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>内容あり</value>
   </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>フィードバックを送信</value>

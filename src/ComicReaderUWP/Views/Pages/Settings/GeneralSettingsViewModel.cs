@@ -14,7 +14,6 @@ namespace ComicReaderUWP.Views.Pages.Settings;
 
 internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
 {
-    private const string TAG = nameof(GeneralSettingsViewModel);
     private const long MEGABYTE = 1024L * 1024L;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -52,25 +51,47 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
         }
     }
 
-    private List<TapComicBehaviorEntry> _openComicDefaultBaheviors = [];
-    public List<TapComicBehaviorEntry> OpenComicDefaultBaheviors
+    private List<OpenItemBehaviorEntry> _openComicDefaultBehaviors = [];
+    public List<OpenItemBehaviorEntry> OpenComicDefaultBehaviors
     {
-        get => _openComicDefaultBaheviors;
+        get => _openComicDefaultBehaviors;
         set
         {
-            _openComicDefaultBaheviors = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OpenComicDefaultBaheviors)));
+            _openComicDefaultBehaviors = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OpenComicDefaultBehaviors)));
         }
     }
 
-    private int _openComicDefaultBaheviorIndex = 0;
-    public int OpenComicDefaultBaheviorIndex
+    private int _openComicDefaultBehaviorIndex = 0;
+    public int OpenComicDefaultBehaviorIndex
     {
-        get => _openComicDefaultBaheviorIndex;
+        get => _openComicDefaultBehaviorIndex;
         set
         {
-            _openComicDefaultBaheviorIndex = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OpenComicDefaultBaheviorIndex)));
+            _openComicDefaultBehaviorIndex = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OpenComicDefaultBehaviorIndex)));
+        }
+    }
+
+    private List<OpenItemBehaviorEntry> _openCollectionDefaultBehaviors = [];
+    public List<OpenItemBehaviorEntry> OpenCollectionDefaultBehaviors
+    {
+        get => _openCollectionDefaultBehaviors;
+        set
+        {
+            _openCollectionDefaultBehaviors = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OpenCollectionDefaultBehaviors)));
+        }
+    }
+
+    private int _openCollectionDefaultBehaviorIndex = 0;
+    public int OpenCollectionDefaultBehaviorIndex
+    {
+        get => _openCollectionDefaultBehaviorIndex;
+        set
+        {
+            _openCollectionDefaultBehaviorIndex = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OpenCollectionDefaultBehaviorIndex)));
         }
     }
 
@@ -137,13 +158,24 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
 
     public void SetOpenComicDefaultBehavior(int index)
     {
-        if (index == _openComicDefaultBaheviorIndex || index < 0 || index >= _openComicDefaultBaheviors.Count)
+        if (index == _openComicDefaultBehaviorIndex || index < 0 || index >= _openComicDefaultBehaviors.Count)
         {
             return;
         }
 
-        _openComicDefaultBaheviorIndex = index;
-        AppSettingsModel.OpenComicDefaultBehavior = _openComicDefaultBaheviors[index].Behavior;
+        _openComicDefaultBehaviorIndex = index;
+        AppSettingsModel.OpenComicDefaultBehavior = _openComicDefaultBehaviors[index].Behavior;
+    }
+
+    public void SetOpenCollectionDefaultBehavior(int index)
+    {
+        if (index == _openCollectionDefaultBehaviorIndex || index < 0 || index >= _openCollectionDefaultBehaviors.Count)
+        {
+            return;
+        }
+
+        _openCollectionDefaultBehaviorIndex = index;
+        AppSettingsModel.OpenCollectionDefaultBehavior = _openCollectionDefaultBehaviors[index].Behavior;
     }
 
     public void SetImageMemoryCacheCapacity(int megabytes)
@@ -163,7 +195,7 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
     private void Update()
     {
         UpdateCloseLastTabBehavior();
-        UpdateHomePageTapComicBehavior();
+        UpdateOpenItemBehaviors();
         UpdateCommonSettings();
         CoroutineUtils.Run(UpdateHistory);
     }
@@ -194,31 +226,30 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
         CloseLastTabBehaviorIndex = selectedIndex;
     }
 
-    private void UpdateHomePageTapComicBehavior()
+    private void UpdateOpenItemBehaviors()
     {
-        AppSettingsModel.OpenComicBehaviorEnum behavior = AppSettingsModel.OpenComicDefaultBehavior;
-        List<TapComicBehaviorEntry> entries = [
-            new(AppSettingsModel.OpenComicBehaviorEnum.OpenInCurrentTab),
-            new(AppSettingsModel.OpenComicBehaviorEnum.OpenInNewTab),
-            new(AppSettingsModel.OpenComicBehaviorEnum.OpenInLastActiveReaderTab),
+        List<OpenItemBehaviorEntry> entries = [
+            new(AppSettingsModel.OpenItemBehaviorEnum.OpenInCurrentTab),
+            new(AppSettingsModel.OpenItemBehaviorEnum.OpenInNewTab),
+            new(AppSettingsModel.OpenItemBehaviorEnum.OpenInLastActiveTab),
         ];
-        int selectedIndex = -1;
-        for (int i = 0; i < entries.Count; i++)
+        OpenComicDefaultBehaviors = entries;
+        OpenComicDefaultBehaviorIndex = GetOpenItemBehaviorIndex(entries, AppSettingsModel.OpenComicDefaultBehavior);
+        OpenCollectionDefaultBehaviors = entries;
+        OpenCollectionDefaultBehaviorIndex = GetOpenItemBehaviorIndex(entries, AppSettingsModel.OpenCollectionDefaultBehavior);
+
+        static int GetOpenItemBehaviorIndex(List<OpenItemBehaviorEntry> entries, AppSettingsModel.OpenItemBehaviorEnum behavior)
         {
-            if (behavior == entries[i].Behavior)
+            for (int i = 0; i < entries.Count; i++)
             {
-                selectedIndex = i;
-                break;
+                if (behavior == entries[i].Behavior)
+                {
+                    return i;
+                }
             }
-        }
 
-        if (selectedIndex < 0)
-        {
-            selectedIndex = 0;
+            return 0;
         }
-
-        OpenComicDefaultBaheviors = entries;
-        OpenComicDefaultBaheviorIndex = selectedIndex;
     }
 
     private void UpdateCommonSettings()
@@ -258,9 +289,9 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
         }
     }
 
-    public class TapComicBehaviorEntry(AppSettingsModel.OpenComicBehaviorEnum behavior)
+    public class OpenItemBehaviorEntry(AppSettingsModel.OpenItemBehaviorEnum behavior)
     {
-        public AppSettingsModel.OpenComicBehaviorEnum Behavior => behavior;
+        public AppSettingsModel.OpenItemBehaviorEnum Behavior => behavior;
 
         public string Name
         {
@@ -268,9 +299,9 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
             {
                 return behavior switch
                 {
-                    AppSettingsModel.OpenComicBehaviorEnum.OpenInCurrentTab => StringResourceProvider.Instance.OpenInCurrentTab,
-                    AppSettingsModel.OpenComicBehaviorEnum.OpenInNewTab => StringResourceProvider.Instance.OpenInNewTab,
-                    AppSettingsModel.OpenComicBehaviorEnum.OpenInLastActiveReaderTab => StringResourceProvider.Instance.OpenInLastActiveReaderTab,
+                    AppSettingsModel.OpenItemBehaviorEnum.OpenInCurrentTab => StringResourceProvider.Instance.OpenInCurrentTab,
+                    AppSettingsModel.OpenItemBehaviorEnum.OpenInNewTab => StringResourceProvider.Instance.OpenInNewTab,
+                    AppSettingsModel.OpenItemBehaviorEnum.OpenInLastActiveTab => StringResourceProvider.Instance.OpenInLastActiveTab,
                     _ => throw new InvalidEnumArgumentException(nameof(Behavior)),
                 };
             }

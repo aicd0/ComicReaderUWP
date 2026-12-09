@@ -732,6 +732,9 @@ $files</value>
   <data name="Open" xml:space="preserve">
     <value>Открыть</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>Действие по умолчанию при открытии коллекции</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>Поведение по умолчанию при открытии комикса</value>
   </data>
@@ -744,8 +747,8 @@ $files</value>
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>Открыть в текущей вкладке</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>Открыть в последней активной вкладке читателя</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>Открыть в последней активной вкладке</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>Открыть в новой вкладке</value>
@@ -959,6 +962,12 @@ $plugins</value>
   </data>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>Выбрать все</value>
+  </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>Без содержимого</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>С содержимым</value>
   </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>Отправить отзыв</value>

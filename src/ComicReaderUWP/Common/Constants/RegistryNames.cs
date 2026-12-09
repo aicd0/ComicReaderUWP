@@ -26,6 +26,7 @@ internal static class RegistryNames
         public const string LOG_STARTED = "LogStarted";
         public const string READER_OVERLAY_PINNED = "ReaderOverlayPinned";
         public const string SELECTED_READER_SETTINGS_TAB = "SelectedReaderSettingsTab";
+        public const string SELECTION_INCLUDE_COLLECTION_COMICS = "SelectionIncludeCollectionComics";
         public const string SHOW_INSTALL_PLUGIN_WARNING = "ShowInstallPluginWarning";
     }
 }

@@ -732,6 +732,9 @@ Al hacer clic en "Continuar", confirmas que entiendes los riesgos y deseas conti
   <data name="Open" xml:space="preserve">
     <value>Abrir</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>Comportamiento predeterminado al abrir una colección</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>Comportamiento predeterminado al abrir un cómic</value>
   </data>
@@ -744,8 +747,8 @@ Al hacer clic en "Continuar", confirmas que entiendes los riesgos y deseas conti
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>Abrir en la pestaña actual</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>Abrir en la última pestaña activa del lector</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>Abrir en la última pestaña activa</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>Abrir en nueva pestaña</value>
@@ -959,6 +962,12 @@ $plugins</value>
   </data>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>Seleccionar todo</value>
+  </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>Sin contenido</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>Con contenido</value>
   </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>Enviar comentarios</value>

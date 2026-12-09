@@ -450,6 +450,9 @@ internal sealed partial class MainPage : BasePage
             case KeyboardShortcutActions.OpenDevTools:
                 ViewModel.OpenDevTools();
                 return true;
+            case KeyboardShortcutActions.Refresh:
+                GetCurrentTabAbility()?.SendRefreshEvent();
+                return true;
             case KeyboardShortcutActions.ToggleFullscreen:
                 IMainWindowAbility mainWindowAbility = GetMainWindowAbility();
                 if (mainWindowAbility.IsFullscreen)
@@ -686,11 +689,13 @@ internal sealed partial class MainPage : BasePage
             return;
         }
 
+        bool wasCurrentTab = _currentTab == closingTab;
+
         CloseTabInternal(closingTab);
 
         if (_tabs.Count > 0)
         {
-            if (!string.IsNullOrEmpty(closingTab.InitiateTabId))
+            if (wasCurrentTab && !string.IsNullOrEmpty(closingTab.InitiateTabId))
             {
                 for (int i = 0; i < _tabs.Count; i++)
                 {

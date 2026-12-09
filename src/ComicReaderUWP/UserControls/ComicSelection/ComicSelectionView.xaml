@@ -134,6 +134,11 @@
                     Click="SelectAllButton_Click"
                     Icon="SelectAll"
                     IsChecked="{x:Bind ViewModel.IsCommandBarSelectAllToggled, Mode=OneWay}" />
+                <AppBarButton Click="IncludeCollectionComicsButton_Click" Label="{x:Bind GetIncludeCollectionComicsLabel(ViewModel.IsIncludeCollectionComics), Mode=OneWay}">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="{x:Bind GetIncludeCollectionComicsGlyph(ViewModel.IsIncludeCollectionComics), Mode=OneWay}" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
                 <AppBarSeparator />
                 <AppBarButton
                     Click="FavoriteButton_Click"

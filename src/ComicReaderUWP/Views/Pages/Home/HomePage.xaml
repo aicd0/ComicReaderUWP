@@ -82,7 +82,7 @@
                     Grid.Column="1"
                     VerticalAlignment="Bottom"
                     Orientation="Horizontal"
-                    Spacing="5">
+                    Spacing="6">
                     <controls:ViewTypeSelector x:Name="ViewTypeSelector" />
                     <DropDownButton x:Name="SortAndGroupDropDownButton">
                         <DropDownButton.Content>

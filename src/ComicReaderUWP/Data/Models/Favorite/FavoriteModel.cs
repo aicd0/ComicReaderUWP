@@ -2,35 +2,18 @@
 // Licensed under the MIT License.
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 using ComicReaderUWP.Common.Misc;
 using ComicReaderUWP.Core.Database.JSON;
 
-namespace ComicReaderUWP.Data.Models.Misc;
+namespace ComicReaderUWP.Data.Models.Favorite;
 
 class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
 {
-    public class JsonModel
-    {
-        [JsonPropertyName("children")]
-        public List<JsonNodeModel?>? Children { get; set; }
-    }
-
-    public class JsonNodeModel
-    {
-        [JsonPropertyName("type")]
-        public string? Type { get; set; }
-
-        [JsonPropertyName("name")]
-        public string? Name { get; set; }
-
-        [JsonPropertyName("id")]
-        public long? Id { get; set; }
-
-        [JsonPropertyName("children")]
-        public List<JsonNodeModel?>? Children { get; set; }
-    }
+    private const string TYPE_ITEM = "i";
+    private const string TYPE_FILTER = "f";
 
     public static readonly FavoriteModel Instance = new();
 
@@ -42,32 +25,80 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
         return model;
     }
 
-    public ExternalModel GetModel()
+    public IReadOnlyList<FavoriteNode> GetNodes()
     {
-        return Read(ConvertToExternalModel);
+        return Read(model =>
+        {
+            List<FavoriteNode> nodes = [];
+            if (model.Children is not null)
+            {
+                foreach (JsonNodeModel? child in model.Children)
+                {
+                    FavoriteNode? node = ConvertToDomainNode(child);
+                    if (node is not null)
+                    {
+                        nodes.Add(node);
+                    }
+                }
+            }
+            return nodes;
+        });
     }
 
-    public void UpdateModel(ExternalModel model)
+    public void SetNodes(IReadOnlyList<FavoriteNode> nodes)
     {
         Write(m =>
         {
-            m.Children = [];
-            foreach (ExternalNodeModel node in model.Children)
-            {
-                m.Children.Add(ConvertToJsonModel(node));
-            }
+            m.Children = [.. nodes.Select(ConvertToJsonNode)];
         });
         Save();
         DispatchUpdateEvent();
     }
 
-    public ExternalNodeModel? FromId(long id)
+    public bool Contains(long comicId)
     {
-        JsonNodeModel? model = Read(model => FromIdNoLock(model, id));
-        return ConvertToExternalModel(model);
+        return Read(model => FromComicIdNoLock(model, comicId) != null);
     }
 
-    public bool RemoveWithId(long id, bool sendEvent)
+    public IReadOnlySet<long> GetAllComicIds()
+    {
+        return Read(model =>
+        {
+            HashSet<long> ids = [];
+            CollectItemIds(model.Children, ids);
+            return ids;
+        });
+
+        static void CollectItemIds(List<JsonNodeModel?>? nodes, HashSet<long> ids)
+        {
+            if (nodes is null)
+            {
+                return;
+            }
+
+            foreach (JsonNodeModel? node in nodes)
+            {
+                if (node is null)
+                {
+                    continue;
+                }
+
+                if (node.Type == TYPE_ITEM)
+                {
+                    if (node.Id.HasValue)
+                    {
+                        ids.Add(node.Id.Value);
+                    }
+                }
+                else
+                {
+                    CollectItemIds(node.Children, ids);
+                }
+            }
+        }
+    }
+
+    public bool RemoveWithComicId(long comicId, bool sendEvent)
     {
         bool helper(List<JsonNodeModel?>? e)
         {
@@ -84,9 +115,9 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
                     continue;
                 }
 
-                if (node.Type == "i")
+                if (node.Type == TYPE_ITEM)
                 {
-                    if (node.Id == id)
+                    if (node.Id == comicId)
                     {
                         e.RemoveAt(i);
                         return true;
@@ -112,9 +143,9 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
         return result;
     }
 
-    public void BatchRemoveWithId(List<long> ids)
+    public void BatchRemoveWithComicIds(List<long> comicIds)
     {
-        if (ids == null || ids.Count == 0)
+        if (comicIds == null || comicIds.Count == 0)
         {
             return;
         }
@@ -135,9 +166,9 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
                     continue;
                 }
 
-                if (node.Type == "i")
+                if (node.Type == TYPE_ITEM)
                 {
-                    if (node.Id.HasValue && ids.Contains(node.Id.Value))
+                    if (node.Id.HasValue && comicIds.Contains(node.Id.Value))
                     {
                         e.RemoveAt(i);
                         updated = true;
@@ -160,11 +191,11 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
         }
     }
 
-    public void Add(long id, string title, bool sendEvent)
+    public void Add(long comicId, string title, bool sendEvent)
     {
         bool updated = Write(model =>
         {
-            JsonNodeModel? node = FromIdNoLock(model, id);
+            JsonNodeModel? node = FromComicIdNoLock(model, comicId);
             if (node != null)
             {
                 return false;
@@ -172,9 +203,9 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
 
             node = new JsonNodeModel
             {
-                Type = "i",
+                Type = TYPE_ITEM,
                 Name = title,
-                Id = id
+                Id = comicId
             };
             model.Children ??= [];
             model.Children.Add(node);
@@ -204,7 +235,7 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
             bool updated = false;
             foreach (FavoriteItem item in items)
             {
-                JsonNodeModel? node = FromIdNoLock(model, item.Id);
+                JsonNodeModel? node = FromComicIdNoLock(model, item.ComicId);
                 if (node != null)
                 {
                     continue;
@@ -212,9 +243,9 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
 
                 node = new JsonNodeModel
                 {
-                    Type = "i",
+                    Type = TYPE_ITEM,
                     Name = item.Title,
-                    Id = item.Id
+                    Id = item.ComicId
                 };
                 model.Children ??= [];
                 model.Children.Add(node);
@@ -230,7 +261,7 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
         }
     }
 
-    private static JsonNodeModel? FromIdNoLock(JsonModel model, long id)
+    private static JsonNodeModel? FromComicIdNoLock(JsonModel model, long comicId)
     {
         JsonNodeModel? helper(List<JsonNodeModel?>? e)
         {
@@ -246,9 +277,9 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
                     continue;
                 }
 
-                if (node.Type == "i")
+                if (node.Type == TYPE_ITEM)
                 {
-                    if (node.Id == id)
+                    if (node.Id == comicId)
                     {
                         return node;
                     }
@@ -274,84 +305,71 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
         GlobalEvent.Instance.FavoriteUpdated.Emit(0);
     }
 
-    private static ExternalModel ConvertToExternalModel(JsonModel model)
-    {
-        var children = new List<ExternalNodeModel>();
-        if (model.Children is not null)
-        {
-            foreach (JsonNodeModel? child in model.Children)
-            {
-                ExternalNodeModel? childModel = ConvertToExternalModel(child);
-                if (childModel is null)
-                {
-                    continue;
-                }
-
-                children.Add(childModel);
-            }
-        }
-
-        return new ExternalModel(children);
-    }
-
-    private static ExternalNodeModel? ConvertToExternalModel(JsonNodeModel? node)
+    private static FavoriteNode? ConvertToDomainNode(JsonNodeModel? node)
     {
         if (node is null || !node.Id.HasValue || string.IsNullOrEmpty(node.Type) || string.IsNullOrEmpty(node.Name))
         {
             return null;
         }
 
-        var children = new List<ExternalNodeModel>();
+        List<FavoriteNode> children = [];
         if (node.Children is not null)
         {
             foreach (JsonNodeModel? child in node.Children)
             {
-                ExternalNodeModel? childModel = ConvertToExternalModel(child);
-                if (childModel is null)
+                FavoriteNode? childNode = ConvertToDomainNode(child);
+                if (childNode is not null)
                 {
-                    continue;
+                    children.Add(childNode);
                 }
-
-                children.Add(childModel);
             }
         }
 
-        return new ExternalNodeModel(node.Type, node.Name, node.Id.Value, children);
+        FavoriteNodeType type = node.Type == TYPE_ITEM ? FavoriteNodeType.Item : FavoriteNodeType.Filter;
+        return new FavoriteNode(type, node.Name, node.Id.Value, children);
     }
 
-    private static JsonNodeModel ConvertToJsonModel(ExternalNodeModel node)
+    private static JsonNodeModel ConvertToJsonNode(FavoriteNode node)
     {
-        var children = new List<JsonNodeModel?>();
-        foreach (ExternalNodeModel child in node.Children)
+        List<JsonNodeModel?> children = [];
+        foreach (FavoriteNode child in node.Children)
         {
-            children.Add(ConvertToJsonModel(child));
+            children.Add(ConvertToJsonNode(child));
         }
 
         return new JsonNodeModel
         {
-            Type = node.Type,
+            Type = node.Type == FavoriteNodeType.Item ? TYPE_ITEM : TYPE_FILTER,
             Name = node.Name,
-            Id = node.Id,
-            Children = children
+            Id = node.ComicId,
+            Children = children,
         };
-    }
-
-    public class ExternalModel(List<ExternalNodeModel> nodes)
-    {
-        public List<ExternalNodeModel> Children { get; set; } = nodes;
-    }
-
-    public class ExternalNodeModel(string type, string name, long id, List<ExternalNodeModel> nodes)
-    {
-        public string Type { get; set; } = type;
-        public string Name { get; set; } = name;
-        public long Id { get; set; } = id;
-        public List<ExternalNodeModel> Children { get; set; } = nodes;
     }
 
     public struct FavoriteItem
     {
         public string Title;
-        public long Id;
+        public long ComicId;
+    }
+
+    internal sealed class JsonModel
+    {
+        [JsonPropertyName("children")]
+        public List<JsonNodeModel?>? Children { get; set; }
+    }
+
+    internal sealed class JsonNodeModel
+    {
+        [JsonPropertyName("type")]
+        public string? Type { get; set; }
+
+        [JsonPropertyName("name")]
+        public string? Name { get; set; }
+
+        [JsonPropertyName("id")]
+        public long? Id { get; set; }
+
+        [JsonPropertyName("children")]
+        public List<JsonNodeModel?>? Children { get; set; }
     }
 }

@@ -19,41 +19,50 @@ namespace ComicReaderUWP.Data.Models.Comic;
 
 internal static class ComicScanner
 {
-    public static IEnumerable<ItemInfo> Search(string path, PathType type, int maxDepth = -1)
+    public static IEnumerable<ItemInfo> Search(string path, PathType type, Func<string, bool>? canDescend = null)
     {
         List<PathInfo> paths = [new PathInfo(type, path)];
         List<PathInfo> nextPaths = [];
-        int depth = 0;
         while (paths.Count > 0)
         {
             foreach (PathInfo pathInfo in paths)
             {
                 foreach (ItemInfo item in pathInfo.Ctx.Search())
                 {
-                    yield return item;
-
+                    PathType? nextType = null;
                     if (item.Type == ItemType.File)
                     {
                         string filename = StringUtils.ItemNameFromPath(item.Path);
                         string extension = StringUtils.ExtensionFromFilename(filename);
                         if (AppInfoProvider.IsSupportedArchiveExtension(extension))
                         {
-                            nextPaths.Add(new PathInfo(PathType.Archive, item.Path));
+                            nextType = PathType.Archive;
                         }
                     }
                     else if (item.Type == ItemType.Folder && pathInfo.Type == PathType.Folder)
                     {
-                        nextPaths.Add(new PathInfo(PathType.Folder, item.Path));
+                        nextType = PathType.Folder;
                     }
+
+                    if (nextType.HasValue)
+                    {
+                        if (canDescend is not null && !canDescend(item.Path))
+                        {
+                            yield return new ItemInfo
+                            {
+                                Type = ItemType.SkippedLocation,
+                                Path = item.Path,
+                            };
+                            continue;
+                        }
+
+                        nextPaths.Add(new PathInfo(nextType.Value, item.Path));
+                    }
+
+                    yield return item;
                 }
             }
 
-            if (maxDepth >= 0 && depth >= maxDepth)
-            {
-                break;
-            }
-
-            depth++;
             (paths, nextPaths) = (nextPaths, paths);
             nextPaths.Clear();
         }
@@ -143,7 +152,7 @@ internal static class ComicScanner
                 // TODO: Differentiate between non-existing folder and no-access folder
                 yield return new ItemInfo
                 {
-                    Type = ItemType.NoAccessLocation,
+                    Type = ItemType.SkippedLocation,
                     Path = path,
                 };
 
@@ -252,7 +261,7 @@ internal static class ComicScanner
             {
                 yield return new ItemInfo
                 {
-                    Type = ItemType.NoAccessLocation,
+                    Type = ItemType.SkippedLocation,
                     Path = _path,
                 };
                 yield break;
@@ -288,7 +297,7 @@ internal static class ComicScanner
     {
         Folder,
         File,
-        NoAccessLocation,
+        SkippedLocation,
     }
 
     public struct ItemInfo

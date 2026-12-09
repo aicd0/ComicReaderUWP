@@ -13,6 +13,7 @@ internal static class ComicExt
     public const string CUSTOM_READER_SETTINGS = "CustomReaderSettings";
     public const string LINKS = "Links";
     public const string READER_SETTING_PRESET_KEY = "ReaderSettingPresetKey";
+    public const string RELEASE_DATE_FORMAT = "ReleaseDateFormat";
     public const string RESOURCE_UUID = "ResourceUuid";
 
     public static int GetCoverIndex(ComicModel comic)
