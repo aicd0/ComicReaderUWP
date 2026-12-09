@@ -77,7 +77,7 @@
                         Grid.Row="0"
                         Grid.Column="0"
                         Style="{StaticResource FieldNameTextBlockStyle}"
-                        Text="{x:Bind ViewModel.Title1Label, Mode=OneWay}" />
+                        Text="{x:Bind GetChangedLabel(StringResource.Title1, ViewModel.Title1Changed), Mode=OneWay}" />
                     <TextBox
                         Grid.Row="0"
                         Grid.Column="2"
@@ -89,7 +89,7 @@
                         Grid.Row="2"
                         Grid.Column="0"
                         Style="{StaticResource FieldNameTextBlockStyle}"
-                        Text="{x:Bind ViewModel.Title2Label, Mode=OneWay}" />
+                        Text="{x:Bind GetChangedLabel(StringResource.Title2, ViewModel.Title2Changed), Mode=OneWay}" />
                     <TextBox
                         Grid.Row="2"
                         Grid.Column="2"
@@ -101,7 +101,7 @@
                         Grid.Row="4"
                         Grid.Column="0"
                         Style="{StaticResource FieldNameTextBlockStyle}"
-                        Text="{x:Bind ViewModel.DescriptionLabel, Mode=OneWay}" />
+                        Text="{x:Bind GetChangedLabel(StringResource.Description, ViewModel.DescriptionChanged), Mode=OneWay}" />
                     <TextBox
                         Grid.Row="4"
                         Grid.Column="2"
@@ -114,7 +114,7 @@
                         Grid.Row="6"
                         Grid.Column="0"
                         Style="{StaticResource FieldNameTextBlockStyle}"
-                        Text="{x:Bind ViewModel.RatingLabel, Mode=OneWay}" />
+                        Text="{x:Bind GetChangedLabel(StringResource.Rating, ViewModel.RatingChanged), Mode=OneWay}" />
                     <Grid Grid.Row="6" Grid.Column="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="100" />
@@ -138,12 +138,25 @@
                         Grid.Row="8"
                         Grid.Column="0"
                         Style="{StaticResource FieldNameTextBlockStyle}"
-                        Text="{x:Bind ViewModel.ReleaseDateLabel, Mode=OneWay}" />
-                    <CalendarDatePicker
+                        Text="{x:Bind GetChangedLabel(StringResource.ReleaseDate, ViewModel.ReleaseDateChanged), Mode=OneWay}" />
+                    <StackPanel
                         Grid.Row="8"
                         Grid.Column="2"
-                        Date="{x:Bind ViewModel.ReleaseDate, Mode=OneWay}"
-                        DateChanged="ReleaseDatePicker_DateChanged" />
+                        Orientation="Horizontal"
+                        Spacing="6">
+                        <CalendarDatePicker
+                            Date="{x:Bind ViewModel.ReleaseDate, Mode=OneWay}"
+                            DateChanged="ReleaseDatePicker_DateChanged" />
+                        <ComboBox
+                            ItemsSource="{x:Bind ViewModel.ReleaseDateFormatOptions}"
+                            SelectedItem="{x:Bind ViewModel.SelectedReleaseDateFormatOption, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ReleaseDateFormatOptionViewModel">
+                                    <TextBlock Text="{x:Bind Text, Mode=OneWay}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
 
                     <StackPanel
                         Grid.Row="10"
@@ -162,7 +175,7 @@
                         Grid.Column="0"
                         HorizontalAlignment="Right"
                         Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource FieldNameTextBlockStyle}" Text="{x:Bind ViewModel.TagsLabel, Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource FieldNameTextBlockStyle}" Text="{x:Bind GetChangedLabel(StringResource.Tags, ViewModel.TagsChanged), Mode=OneWay}" />
                         <Button
                             Margin="2,8.5,0,0"
                             Padding="4"
@@ -245,7 +258,7 @@
                         Grid.Row="0"
                         Grid.Column="0"
                         Style="{StaticResource FieldNameTextBlockStyle}"
-                        Text="{x:Bind ViewModel.CoverImageLabel, Mode=OneWay}" />
+                        Text="{x:Bind GetChangedLabel(StringResource.CoverImage, ViewModel.CoverImageChanged), Mode=OneWay}" />
                     <chooseImage:ChooseImageView
                         x:Name="CoverImageField"
                         Grid.Row="0"
@@ -255,7 +268,7 @@
                         Grid.Row="2"
                         Grid.Column="0"
                         Style="{StaticResource FieldNameTextBlockStyle}"
-                        Text="{x:Bind ViewModel.BackgroundImageLabel, Mode=OneWay}" />
+                        Text="{x:Bind GetChangedLabel(StringResource.BackgroundImage, ViewModel.BackgroundImageChanged), Mode=OneWay}" />
                     <chooseImage:ChooseImageView
                         x:Name="BackgroundImageField"
                         Grid.Row="2"
@@ -275,7 +288,7 @@
         <Grid Margin="0,16,0,0" HorizontalAlignment="Stretch">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="6" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Button

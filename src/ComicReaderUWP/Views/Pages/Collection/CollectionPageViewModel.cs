@@ -48,6 +48,17 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
         }
     }
 
+    private string _releaseDateText = string.Empty;
+    public string ReleaseDateText
+    {
+        get => _releaseDateText;
+        set
+        {
+            _releaseDateText = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ReleaseDateText)));
+        }
+    }
+
     private string _description = string.Empty;
     public string Description
     {
@@ -361,6 +372,11 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
     {
         Title = GetTitle(collection);
         Description = collection.Description;
+        ReleaseDateText = collection.ReleaseDate is { } releaseDate ?
+            ReleaseDateFormatEnumExt.Format(
+                releaseDate,
+                ReleaseDateFormatEnumExt.StringToReleaseDateFormat(collection.GetExt(ComicExt.RELEASE_DATE_FORMAT))) :
+            string.Empty;
         int rating = collection.Rating;
         Rating = rating >= 0 ? rating * 0.05F : -1.0;
         CoverImageUri = ComicExt.GetCoverImageUri(collection);

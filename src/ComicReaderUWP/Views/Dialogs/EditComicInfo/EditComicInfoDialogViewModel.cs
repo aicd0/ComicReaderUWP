@@ -39,19 +39,9 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
     private readonly List<ComicModel> _comics = [];
     private bool _tagSuggestionRefreshPending = false;
     private int _tagSuggestionRefreshId = 0;
-    private string _title1 = string.Empty;
-    private string _title2 = string.Empty;
-    private string _description = string.Empty;
-    private string _tags = string.Empty;
     private bool _tagDiffMode = true;
     private bool _clearReaderSettings = false;
-    private bool _title1Changed = false;
-    private bool _title2Changed = false;
-    private bool _descriptionChanged = false;
-    private bool _tagsChanged = false;
-    private bool _coverImageChanged = false;
     private string? _coverImagePendingFilePath = null;
-    private bool _backgroundImageChanged = false;
     private string? _backgroundImagePendingFilePath = null;
     private Dictionary<string, HashSet<string>> _commonTags = [];
     private List<TagLinkModel.LinkModel> _commonLinks = [];
@@ -100,6 +90,18 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
     }
 
+    private bool _title1Changed = false;
+    public bool Title1Changed
+    {
+        get => _title1Changed;
+        set
+        {
+            _title1Changed = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title1Changed)));
+        }
+    }
+
+    private string _title1 = string.Empty;
     public string Title1
     {
         get => _title1;
@@ -110,8 +112,18 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
     }
 
-    public string Title1Label => GetChangedLabel(StringResourceProvider.Instance.Title1, _title1Changed);
+    private bool _title2Changed = false;
+    public bool Title2Changed
+    {
+        get => _title2Changed;
+        set
+        {
+            _title2Changed = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title2Changed)));
+        }
+    }
 
+    private string _title2 = string.Empty;
     public string Title2
     {
         get => _title2;
@@ -122,8 +134,18 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
     }
 
-    public string Title2Label => GetChangedLabel(StringResourceProvider.Instance.Title2, _title2Changed);
+    private bool _descriptionChanged = false;
+    public bool DescriptionChanged
+    {
+        get => _descriptionChanged;
+        set
+        {
+            _descriptionChanged = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DescriptionChanged)));
+        }
+    }
 
+    private string _description = string.Empty;
     public string Description
     {
         get => _description;
@@ -134,8 +156,18 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
     }
 
-    public string DescriptionLabel => GetChangedLabel(StringResourceProvider.Instance.Description, _descriptionChanged);
+    private bool _tagsChanged = false;
+    public bool TagsChanged
+    {
+        get => _tagsChanged;
+        set
+        {
+            _tagsChanged = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TagsChanged)));
+        }
+    }
 
+    private string _tags = string.Empty;
     public string Tags
     {
         get => _tags;
@@ -146,6 +178,17 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
     }
 
+    private bool _isTagInfoBarOpen = false;
+    public bool IsTagInfoBarOpen
+    {
+        get => _isTagInfoBarOpen;
+        set
+        {
+            _isTagInfoBarOpen = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTagInfoBarOpen)));
+        }
+    }
+
     private bool _ratingChanged = false;
     public bool RatingChanged
     {
@@ -153,11 +196,9 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         set
         {
             _ratingChanged = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RatingLabel)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RatingChanged)));
         }
     }
-
-    public string RatingLabel => GetChangedLabel(StringResourceProvider.Instance.Rating, RatingChanged);
 
     private string _rating = string.Empty;
     public string Rating
@@ -181,6 +222,8 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
     }
 
+    private bool _releaseDateValueChanged = false;
+    private bool _releaseDateFormatChanged = false;
     private bool _releaseDateChanged = false;
     public bool ReleaseDateChanged
     {
@@ -188,11 +231,9 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         set
         {
             _releaseDateChanged = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ReleaseDateLabel)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ReleaseDateChanged)));
         }
     }
-
-    public string ReleaseDateLabel => GetChangedLabel(StringResourceProvider.Instance.ReleaseDate, ReleaseDateChanged);
 
     private DateTimeOffset? _releaseDate = null;
     public DateTimeOffset? ReleaseDate
@@ -205,20 +246,51 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
     }
 
-    private bool _isTagInfoBarOpen = false;
-    public bool IsTagInfoBarOpen
+    public ReleaseDateFormatOptionViewModel[] ReleaseDateFormatOptions { get; } =
+    [
+        new(ReleaseDateFormatEnum.Short),
+        new(ReleaseDateFormatEnum.Long),
+        new(ReleaseDateFormatEnum.Year),
+    ];
+
+    private ReleaseDateFormatOptionViewModel? _selectedReleaseDateFormatOption;
+    public ReleaseDateFormatOptionViewModel? SelectedReleaseDateFormatOption
     {
-        get => _isTagInfoBarOpen;
+        get => _selectedReleaseDateFormatOption;
         set
         {
-            _isTagInfoBarOpen = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTagInfoBarOpen)));
+            if (value is null || _selectedReleaseDateFormatOption == value)
+            {
+                return;
+            }
+
+            _selectedReleaseDateFormatOption = value;
+            _releaseDateFormatChanged = true;
+            ReleaseDateChanged = true;
         }
     }
 
-    public string TagsLabel => GetChangedLabel(StringResourceProvider.Instance.Tags, _tagsChanged);
-    public string CoverImageLabel => GetChangedLabel(StringResourceProvider.Instance.CoverImage, _coverImageChanged);
-    public string BackgroundImageLabel => GetChangedLabel(StringResourceProvider.Instance.BackgroundImage, _backgroundImageChanged);
+    private bool _coverImageChanged = false;
+    public bool CoverImageChanged
+    {
+        get => _coverImageChanged;
+        set
+        {
+            _coverImageChanged = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CoverImageChanged)));
+        }
+    }
+
+    private bool _backgroundImageChanged = false;
+    public bool BackgroundImageChanged
+    {
+        get => _backgroundImageChanged;
+        set
+        {
+            _backgroundImageChanged = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BackgroundImageChanged)));
+        }
+    }
 
     public ObservableCollection<LinkItemViewModel> Links { get; } = [];
     public ObservableCollection<TagViewModel> TagSuggestions { get; } = [];
@@ -243,6 +315,10 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         SetRatingPercentageEnabled(AppSettingsModel.RatingPercentageEnabled);
 
         ReleaseDate = ExtractCommonValue(comic => comic.ReleaseDate is { } date ? new DateTimeOffset(date) : null, (DateTimeOffset?)null);
+        string commonReleaseDateFormat = ExtractCommonValue(comic => comic.GetExt(ComicExt.RELEASE_DATE_FORMAT) ?? string.Empty, string.Empty);
+        ReleaseDateFormatEnum releaseDateFormat = ReleaseDateFormatEnumExt.StringToReleaseDateFormat(commonReleaseDateFormat);
+        _selectedReleaseDateFormatOption = ReleaseDateFormatOptions.First(option => option.Format == releaseDateFormat);
+        UpdateReleaseDateFormatTexts();
 
         InitializeTags();
         CoroutineUtils.Run(RefreshTagSuggestions);
@@ -279,6 +355,8 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
 
         // Release date
         DateTime? releaseDate = _releaseDate is { } releaseDateValue ? releaseDateValue.DateTime : null;
+        string releaseDateFormat = ReleaseDateFormatEnumExt.ReleaseDateFormatToString(
+            _selectedReleaseDateFormatOption?.Format ?? ReleaseDateFormatEnum.Short);
 
         // Tags
         List<KeyValuePair<string, List<string>>> newTags = ParseTagString(_tags);
@@ -343,9 +421,15 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
                     tasks.Add(comic.SetRating(rating));
                 }
 
-                if (_releaseDateChanged)
+                if (_releaseDateValueChanged)
                 {
                     tasks.Add(comic.SetReleaseDate(releaseDate));
+                }
+
+                if (_releaseDateFormatChanged)
+                {
+                    comic.SetExt(ComicExt.RELEASE_DATE_FORMAT, releaseDateFormat);
+                    needFlushExt = true;
                 }
 
                 if (_tagsChanged)
@@ -444,8 +528,7 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
 
         _title1 = text;
-        _title1Changed = true;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title1Label)));
+        Title1Changed = true;
     }
 
     public void SetTitle2(string text)
@@ -457,8 +540,7 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
 
         _title2 = text;
-        _title2Changed = true;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title2Label)));
+        Title2Changed = true;
     }
 
     public void SetDescription(string text)
@@ -470,8 +552,7 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
 
         _description = text;
-        _descriptionChanged = true;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DescriptionLabel)));
+        DescriptionChanged = true;
     }
 
     public void SetRating(string ratingText)
@@ -552,7 +633,9 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
 
         ReleaseDate = releaseDate;
+        _releaseDateValueChanged = true;
         ReleaseDateChanged = true;
+        UpdateReleaseDateFormatTexts();
     }
 
     public void SetTags(string text)
@@ -564,14 +647,14 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
 
         _tags = text;
-        MarkTagChange(true);
+        TagsChanged = true;
         ScheduleRefreshTagSuggestions();
     }
 
     public void SetTagDiffMode(bool diffMode)
     {
         _tagDiffMode = diffMode;
-        MarkTagChange(true);
+        TagsChanged = true;
     }
 
     public void SetClearReaderSettings(bool clearReaderSettings)
@@ -581,16 +664,14 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
 
     public void SetCoverImage(string? pendingFilePath)
     {
-        _coverImageChanged = true;
         _coverImagePendingFilePath = pendingFilePath;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CoverImageLabel)));
+        CoverImageChanged = true;
     }
 
     public void SetBackgroundImage(string? pendingFilePath)
     {
-        _backgroundImageChanged = true;
         _backgroundImagePendingFilePath = pendingFilePath;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BackgroundImageLabel)));
+        BackgroundImageChanged = true;
     }
 
     public async Task OpenMetadataFolder()
@@ -628,7 +709,7 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
 
     private void InitializeTags()
     {
-        MarkTagChange(false);
+        TagsChanged = false;
         Dictionary<string, HashSet<string>> commonTags = [];
         for (int i = 0; i < _comics.Count; i++)
         {
@@ -686,12 +767,6 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
 
         Tags = ToStandardString(sb.ToString());
-    }
-
-    private void MarkTagChange(bool changed)
-    {
-        _tagsChanged = changed;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TagsLabel)));
     }
 
     private void InsertTagSuggestion(string category, string tag)
@@ -753,7 +828,7 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
 
         Tags = ToStandardString(string.Join('\n', lines));
-        MarkTagChange(true);
+        TagsChanged = true;
         if (suggestion is not null)
         {
             TagSuggestions.Remove(suggestion);
@@ -1196,9 +1271,18 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         return lastValue;
     }
 
-    private static string GetChangedLabel(string label, bool changed)
+    private string GetReleaseDateFormatText(ReleaseDateFormatEnum format)
     {
-        return changed ? label + " *" : label;
+        DateTime date = _releaseDate?.DateTime ?? DateTime.UnixEpoch;
+        return ReleaseDateFormatEnumExt.Format(date, format);
+    }
+
+    private void UpdateReleaseDateFormatTexts()
+    {
+        foreach (ReleaseDateFormatOptionViewModel option in ReleaseDateFormatOptions)
+        {
+            option.Text = GetReleaseDateFormatText(option.Format);
+        }
     }
 
     private static string ToStandardString(string text)

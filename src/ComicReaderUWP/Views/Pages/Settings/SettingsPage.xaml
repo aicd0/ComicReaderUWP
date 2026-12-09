@@ -48,7 +48,7 @@
                     Grid.Column="0"
                     Margin="0,25,0,0"
                     Orientation="Vertical"
-                    Spacing="5">
+                    Spacing="4">
 
                     <!--  General  -->
                     <settings:SettingExpander

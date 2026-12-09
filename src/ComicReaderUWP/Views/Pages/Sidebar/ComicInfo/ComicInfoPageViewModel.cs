@@ -10,7 +10,6 @@ using System.Threading.Tasks;
 
 using ComicReaderUWP.Common.Actions;
 using ComicReaderUWP.Common.Localization;
-using ComicReaderUWP.Core.Common.AppEnvironment;
 using ComicReaderUWP.Core.Common.Lifecycle;
 using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Common.Utils;
@@ -410,7 +409,9 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         }
 
         ReleaseDateText = comic.ReleaseDate is { } releaseDate ?
-            releaseDate.ToString("d", EnvironmentProvider.Instance.GetCurrentAppLanguageInfo()) :
+            ReleaseDateFormatEnumExt.Format(
+                releaseDate,
+                ReleaseDateFormatEnumExt.StringToReleaseDateFormat(comic.GetExt(ComicExt.RELEASE_DATE_FORMAT))) :
             string.Empty;
 
         ComicDescriptionLiveData.Emit(comic.Description);
