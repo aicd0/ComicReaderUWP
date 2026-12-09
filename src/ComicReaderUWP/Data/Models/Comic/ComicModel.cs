@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -600,47 +600,20 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
         });
 
         // Scan comics
-        Dictionary<string, ComicType> pendingLocations = [];
+        List<UpdateItemInfo> updateQueue = [];
         HashSet<string> newLocations = [];
-        HashSet<string> noAccessLocations = [];
+        HashSet<string> skippedLocations = [];
 
         async Task FlushPendingLocations()
         {
-            List<UpdateItemInfo> updateQueue = [];
-            foreach (KeyValuePair<string, ComicType> pair in pendingLocations)
-            {
-                string location = pair.Key;
-                ComicType type = pair.Value;
-
-                if (!newLocations.Add(location))
-                {
-                    continue;
-                }
-
-                if (oldLocations.Contains(location))
-                {
-                    continue;
-                }
-
-                if (ComicImportExclusionModel.Instance.Contains(location))
-                {
-                    continue;
-                }
-
-                updateQueue.Add(new UpdateItemInfo
-                {
-                    Location = location,
-                    ItemType = type,
-                });
-            }
-
-            pendingLocations.Clear();
-
             if (updateQueue.Count > 0)
             {
+                List<UpdateItemInfo> batch = updateQueue;
+                updateQueue = [];
+
                 await TransactionBlock(() =>
                 {
-                    foreach (UpdateItemInfo info in updateQueue)
+                    foreach (UpdateItemInfo info in batch)
                     {
                         long comicId = ComicHandle.InsertNoLock(info.ItemType, info.Location);
                         if (comicId >= 0)
@@ -663,7 +636,9 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
                 continue;
             }
 
-            foreach (ComicScanner.ItemInfo itemInfo in ComicScanner.Search(folderPath, ComicScanner.PathType.Folder))
+            IEnumerable<ComicScanner.ItemInfo> items = ComicScanner.Search(folderPath,
+                ComicScanner.PathType.Folder, p => !ComicImportExclusionModel.Instance.Contains(p));
+            foreach (ComicScanner.ItemInfo itemInfo in items)
             {
                 if (_isLibraryScanPending)
                 {
@@ -676,8 +651,8 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
                         continue;
                     case ComicScanner.ItemType.File:
                         break;
-                    case ComicScanner.ItemType.NoAccessLocation:
-                        noAccessLocations.Add(itemInfo.Path);
+                    case ComicScanner.ItemType.SkippedLocation:
+                        skippedLocations.Add(itemInfo.Path);
                         continue;
                     default:
                         Logger.F(TAG, $"Unknown item type '{itemInfo.Type}' for path '{itemInfo.Path}'");
@@ -686,23 +661,44 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
 
                 string filename = StringUtils.ItemNameFromPath(itemInfo.Path);
                 string extension = StringUtils.ExtensionFromFilename(filename).ToLowerInvariant();
+                string location;
+                ComicType type;
                 if (AppInfoProvider.IsSupportedImageExtension(extension))
                 {
-                    string location = StringUtils.ParentLocationFromLocation(itemInfo.Path);
-                    ComicType type = ArchiveManager.IsArchivePath(itemInfo.Path) ? ComicType.Archive : ComicType.Folder;
-                    pendingLocations[location] = type;
+                    location = StringUtils.ParentLocationFromLocation(itemInfo.Path);
+                    type = ArchiveManager.IsArchivePath(itemInfo.Path) ? ComicType.Archive : ComicType.Folder;
+                }
+                else if (extension == ".pdf")
+                {
+                    location = itemInfo.Path;
+                    type = ComicType.PDF;
                 }
                 else
                 {
-                    switch (extension)
-                    {
-                        case ".pdf":
-                            pendingLocations[itemInfo.Path] = ComicType.PDF;
-                            break;
-                        default:
-                            break;
-                    }
+                    continue;
                 }
+
+                if (!newLocations.Add(location))
+                {
+                    continue;
+                }
+
+                if (oldLocations.Contains(location))
+                {
+                    continue;
+                }
+
+                if (ComicImportExclusionModel.Instance.Contains(location))
+                {
+                    skippedLocations.Add(location);
+                    continue;
+                }
+
+                updateQueue.Add(new UpdateItemInfo
+                {
+                    Location = location,
+                    ItemType = type,
+                });
 
                 if (watch.LapSpan().TotalSeconds > 2)
                 {
@@ -725,13 +721,12 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
         if (appSettings.RemoveUnreachableComics)
         {
             List<string> locationRemoved = [.. oldLocations.Except(newLocations)];
-
             for (int i = locationRemoved.Count - 1; i >= 0; i--)
             {
                 string location = locationRemoved[i];
-                foreach (string noAccessLocation in noAccessLocations)
+                foreach (string skippedLocation in skippedLocations)
                 {
-                    if (StringUtils.FolderContain(noAccessLocation, location))
+                    if (StringUtils.FolderContain(skippedLocation, location))
                     {
                         locationRemoved.RemoveAt(i);
                         break;
