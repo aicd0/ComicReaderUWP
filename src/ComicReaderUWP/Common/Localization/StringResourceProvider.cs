@@ -256,6 +256,8 @@ public class StringResourceProvider
     public string SearchResults => GetResourceString("SearchResults");
     public string SearchResultsOf => GetResourceString("SearchResultsOf");
     public string Select => GetResourceString("Select");
+    public string SelectCollectionComicsOff => GetResourceString("SelectCollectionComicsOff");
+    public string SelectCollectionComicsOn => GetResourceString("SelectCollectionComicsOn");
     public string SendFeedback => GetResourceString("SendFeedback");
     public string SendToWindow => GetResourceString("SendToWindow");
     public string SendUsageData => GetResourceString("SendUsageData");

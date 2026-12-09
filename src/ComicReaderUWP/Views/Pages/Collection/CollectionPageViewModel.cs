@@ -17,6 +17,7 @@ using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Database;
 using ComicReaderUWP.Data.Models.Comic;
+using ComicReaderUWP.Data.Models.Favorite;
 using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Helpers.MenuFlyoutHelpers;
 using ComicReaderUWP.Helpers.Misc;
@@ -324,7 +325,7 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
         {
             if (isFavorite)
             {
-                FavoriteModel.Instance.RemoveWithId(collection.Id, true);
+                FavoriteModel.Instance.RemoveWithComicId(collection.Id, true);
             }
             else
             {
@@ -358,7 +359,7 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
             return;
         }
 
-        bool isFavorite = FavoriteModel.Instance.FromId(collection.Id) != null;
+        bool isFavorite = FavoriteModel.Instance.Contains(collection.Id);
         _collection = collection;
 
         await MainThreadUtils.RunInMainThread(() =>
@@ -412,10 +413,11 @@ internal partial class CollectionPageViewModel : INotifyPropertyChanged
                     Route route = OpenComicHelper.GetComicRoute(comic, playlist: playlist);
                     OpenComicHelper.OpenComic(_actionHandler, route);
                 },
-                OnRequestContextFlyoutAsync = model =>
+                OnRequestContextFlyoutAsync = async model =>
                 {
-                    IEnumerable<ComicModel>? selectedComics = ComicSelection.IsSelectMode ? ComicSelection.GetSelectedComics() : null;
-                    return MenuFlyoutItemsCreator.CreateComicMenuItems(
+                    IEnumerable<ComicModel>? selectedComics = ComicSelection.IsSelectMode ?
+                        await ComicSelection.GetSelectedComics() : null;
+                    return await MenuFlyoutItemsCreator.CreateComicMenuItems(
                         _actionHandler,
                         comic,
                         playlist: playlist,

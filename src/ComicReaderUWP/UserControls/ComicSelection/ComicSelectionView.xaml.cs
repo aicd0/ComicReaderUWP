@@ -15,6 +15,7 @@ using ComicReaderUWP.Core.Common.Algorithm;
 using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Models.Comic;
+using ComicReaderUWP.Data.Models.Favorite;
 using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Helpers.MenuFlyoutHelpers;
 using ComicReaderUWP.UserControls.ComicItemView;
@@ -102,6 +103,16 @@ internal sealed partial class ComicSelectionView : BaseUserControl
 
         ApplyContentPadding();
         ApplyItemViewType();
+    }
+
+    public string GetIncludeCollectionComicsLabel(bool enabled)
+    {
+        return enabled ? StringResource.SelectCollectionComicsOn : StringResource.SelectCollectionComicsOff;
+    }
+
+    public string GetIncludeCollectionComicsGlyph(bool enabled)
+    {
+        return enabled ? "\uF5EE" : "\uF5ED";
     }
 
     public void Initialize(ComicSelectionViewModel viewModel, ActionHandler actionHandler)
@@ -209,6 +220,17 @@ internal sealed partial class ComicSelectionView : BaseUserControl
         }
     }
 
+    private void IncludeCollectionComicsButton_Click(object sender, RoutedEventArgs e)
+    {
+        ComicSelectionViewModel? viewModel = ViewModel;
+        if (viewModel is null)
+        {
+            return;
+        }
+
+        viewModel.SetIncludeCollectionComics(!viewModel.IsIncludeCollectionComics);
+    }
+
     private void FavoriteButton_Click(object sender, RoutedEventArgs e)
     {
         ComicSelectionViewModel? viewModel = ViewModel;
@@ -217,12 +239,15 @@ internal sealed partial class ComicSelectionView : BaseUserControl
             return;
         }
 
-        IReadOnlyList<ComicModel> comics = viewModel.GetSelectedComics();
-        FavoriteModel.Instance.BatchAdd([.. comics.Select(x => new FavoriteModel.FavoriteItem
+        CoroutineUtils.Run(() => BusyStateManager.WithBusyState(async () =>
         {
-            Id = x.Id,
-            Title = x.Title,
-        })]);
+            IReadOnlyList<ComicModel> comics = await viewModel.GetSelectedComics();
+            FavoriteModel.Instance.BatchAdd([.. comics.Select(x => new FavoriteModel.FavoriteItem
+            {
+                ComicId = x.Id,
+                Title = x.Title,
+            })]);
+        }));
     }
 
     private void UnfavoriteButton_Click(object sender, RoutedEventArgs e)
@@ -233,8 +258,11 @@ internal sealed partial class ComicSelectionView : BaseUserControl
             return;
         }
 
-        IReadOnlyList<ComicModel> comics = viewModel.GetSelectedComics();
-        FavoriteModel.Instance.BatchRemoveWithId([.. comics.Select(x => x.Id)]);
+        CoroutineUtils.Run(() => BusyStateManager.WithBusyState(async () =>
+        {
+            IReadOnlyList<ComicModel> comics = await viewModel.GetSelectedComics();
+            FavoriteModel.Instance.BatchRemoveWithComicIds([.. comics.Select(x => x.Id)]);
+        }));
     }
 
     private void CompletionStatusButton_Click(object sender, RoutedEventArgs e)
@@ -250,16 +278,19 @@ internal sealed partial class ComicSelectionView : BaseUserControl
             return;
         }
 
-        IReadOnlyList<ComicModel> comics = viewModel.GetSelectedComics();
-        List<BaseMenuFlyoutItemModel> menuItems = MenuFlyoutItemsCreator.CreateCompletionStatusMenuItems(comics);
-
-        var flyout = new MenuFlyout();
-        foreach (BaseMenuFlyoutItemModel item in menuItems)
+        CoroutineUtils.Run(() => BusyStateManager.WithBusyState(async () =>
         {
-            flyout.Items.Add(item.CreateMenuFlyoutItem());
-        }
+            IReadOnlyList<ComicModel> comics = await viewModel.GetSelectedComics();
+            List<BaseMenuFlyoutItemModel> menuItems = MenuFlyoutItemsCreator.CreateCompletionStatusMenuItems(comics);
 
-        flyout.ShowAt(anchor, new FlyoutShowOptions { Placement = FlyoutPlacementMode.Top });
+            var flyout = new MenuFlyout();
+            foreach (BaseMenuFlyoutItemModel item in menuItems)
+            {
+                flyout.Items.Add(item.CreateMenuFlyoutItem());
+            }
+
+            flyout.ShowAt(anchor, new FlyoutShowOptions { Placement = FlyoutPlacementMode.Top });
+        }));
     }
 
     private void HideButton_Click(object sender, RoutedEventArgs e)
@@ -280,12 +311,15 @@ internal sealed partial class ComicSelectionView : BaseUserControl
             return;
         }
 
-        IReadOnlyList<ComicModel> comics = viewModel.GetSelectedComics();
-        string idList = string.Join(',', comics.Select(x => x.Id.ToString()));
-        ActionModel actionModel = ActionModel.Builder.Create(RemoveComicProvider.NAME)
-            .AddParameter(RemoveComicProvider.PARAM_COMIC_ID, idList)
-            .Build();
-        _actionHandler.HandleNoResult(actionModel);
+        CoroutineUtils.Run(() => BusyStateManager.WithBusyState(async () =>
+        {
+            IReadOnlyList<ComicModel> comics = await viewModel.GetSelectedComics();
+            string idList = string.Join(',', comics.Select(x => x.Id.ToString()));
+            ActionModel actionModel = ActionModel.Builder.Create(RemoveComicProvider.NAME)
+                .AddParameter(RemoveComicProvider.PARAM_COMIC_ID, idList)
+                .Build();
+            _actionHandler.HandleNoResult(actionModel);
+        }));
     }
 
     private void SetSelectedComicsHidden(bool hidden)
@@ -296,10 +330,10 @@ internal sealed partial class ComicSelectionView : BaseUserControl
             return;
         }
 
-        IReadOnlyList<ComicModel> comics = viewModel.GetSelectedComics();
-        CoroutineUtils.Run(() => BusyStateManager.WithBusyState(() =>
+        CoroutineUtils.Run(() => BusyStateManager.WithBusyState(async () =>
         {
-            return Task.WhenAll(comics.Select(x => x.SetHidden(hidden)));
+            IReadOnlyList<ComicModel> comics = await viewModel.GetSelectedComics();
+            await Task.WhenAll(comics.Select(x => x.SetHidden(hidden)));
         }));
     }
 

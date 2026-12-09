@@ -963,6 +963,12 @@ Start in Safe Mode?</value>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>Select all</value>
   </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>Contents off</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>Contents on</value>
+  </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>Send feedback</value>
   </data>

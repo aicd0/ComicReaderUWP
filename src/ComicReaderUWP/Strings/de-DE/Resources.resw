@@ -963,6 +963,12 @@ Im abgesicherten Modus starten?</value>
   <data name="SelectAllAppBarButton.Label" xml:space="preserve">
     <value>Alles auswählen</value>
   </data>
+  <data name="SelectCollectionComicsOff" xml:space="preserve">
+    <value>Ohne Inhalte</value>
+  </data>
+  <data name="SelectCollectionComicsOn" xml:space="preserve">
+    <value>Mit Inhalten</value>
+  </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>Feedback senden</value>
   </data>
