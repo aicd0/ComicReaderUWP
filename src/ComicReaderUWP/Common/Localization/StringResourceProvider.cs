@@ -187,11 +187,12 @@ public class StringResourceProvider
     public string OK => GetResourceString("OK");
     public string OnlyAppliesToReadingComics => GetResourceString("OnlyAppliesToReadingComics");
     public string Open => GetResourceString("Open");
+    public string OpenCollectionDefaultBehavior => GetResourceString("OpenCollectionDefaultBehavior");
     public string OpenComicDefaultBehavior => GetResourceString("OpenComicDefaultBehavior");
     public string OpenFile => GetResourceString("OpenFile");
     public string OpenHomePage => GetResourceString("OpenHomePage");
     public string OpenInCurrentTab => GetResourceString("OpenInCurrentTab");
-    public string OpenInLastActiveReaderTab => GetResourceString("OpenInLastActiveReaderTab");
+    public string OpenInLastActiveTab => GetResourceString("OpenInLastActiveTab");
     public string OpenInNewTab => GetResourceString("OpenInNewTab");
     public string OpenMetadataFolder => GetResourceString("OpenMetadataFolder");
     public string OpenNextComic => GetResourceString("OpenNextComic");

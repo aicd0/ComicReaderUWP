@@ -732,6 +732,9 @@ $files</value>
   <data name="Open" xml:space="preserve">
     <value>打开</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>打开合集时的默认行为</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>打开漫画时的默认行为</value>
   </data>
@@ -744,8 +747,8 @@ $files</value>
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>在当前标签页中打开</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>在上一个活动的阅读器标签页中打开</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>在上一个活动的标签页中打开</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>在新标签页中打开</value>

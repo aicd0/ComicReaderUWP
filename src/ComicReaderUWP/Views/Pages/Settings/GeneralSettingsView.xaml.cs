@@ -36,6 +36,11 @@ internal sealed partial class GeneralSettingsView : BaseUserControl
         ViewModel.SetOpenComicDefaultBehavior(((ComboBox)sender).SelectedIndex);
     }
 
+    private void OpenCollectionDefaultBehaviorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ViewModel.SetOpenCollectionDefaultBehavior(((ComboBox)sender).SelectedIndex);
+    }
+
     private void SaveBrowsingHistoryCheckBox_Click(object sender, RoutedEventArgs e)
     {
         bool? isChecked = ((CheckBox)sender).IsChecked;

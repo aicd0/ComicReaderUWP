@@ -732,6 +732,9 @@ By clicking "Proceed", you confirm that you understand the risks and want to con
   <data name="Open" xml:space="preserve">
     <value>Open</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>Default behavior when opening a collection</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>Default behavior when opening a comic</value>
   </data>
@@ -744,8 +747,8 @@ By clicking "Proceed", you confirm that you understand the risks and want to con
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>Open in current tab</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>Open in last active reader tab</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>Open in last active tab</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>Open in new tab</value>

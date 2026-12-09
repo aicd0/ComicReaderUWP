@@ -2,19 +2,18 @@
 // Licensed under the MIT License.
 
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 
 using ComicReaderUWP.Common.Actions;
 using ComicReaderUWP.Common.Actions.Providers;
 using ComicReaderUWP.Common.Constants;
+using ComicReaderUWP.Common.Misc;
 using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Data.Database;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Data.Models.Playback;
 using ComicReaderUWP.Helpers.Navigation;
-using ComicReaderUWP.Views.Pages.Reader;
 
 namespace ComicReaderUWP.Helpers.Misc;
 
@@ -57,10 +56,13 @@ internal static class OpenComicHelper
 
     public static void OpenComic(ActionHandler actionHandler, Route route)
     {
-        AppSettingsModel.OpenComicBehaviorEnum behavior = AppSettingsModel.OpenComicDefaultBehavior;
+        bool isCollection = route.Host == RouterConstants.HOST_COLLECTION;
+        AppSettingsModel.OpenItemBehaviorEnum behavior = isCollection
+            ? AppSettingsModel.OpenCollectionDefaultBehavior
+            : AppSettingsModel.OpenComicDefaultBehavior;
         switch (behavior)
         {
-            case AppSettingsModel.OpenComicBehaviorEnum.OpenInCurrentTab:
+            case AppSettingsModel.OpenItemBehaviorEnum.OpenInCurrentTab:
                 {
                     ActionModel actionModel = ActionModel.Builder.Create(OpenTabProvider.NAME)
                         .AddParameter(OpenTabProvider.PARAM_URL, route.Url)
@@ -68,7 +70,7 @@ internal static class OpenComicHelper
                     actionHandler.HandleNoResult(actionModel);
                 }
                 break;
-            case AppSettingsModel.OpenComicBehaviorEnum.OpenInNewTab:
+            case AppSettingsModel.OpenItemBehaviorEnum.OpenInNewTab:
                 {
                     ActionModel actionModel = ActionModel.Builder.Create(OpenTabProvider.NAME)
                         .AddParameter(OpenTabProvider.PARAM_URL, route.Url)
@@ -77,27 +79,27 @@ internal static class OpenComicHelper
                     actionHandler.HandleNoResult(actionModel);
                 }
                 break;
-            case AppSettingsModel.OpenComicBehaviorEnum.OpenInLastActiveReaderTab:
+            case AppSettingsModel.OpenItemBehaviorEnum.OpenInLastActiveTab:
                 {
-                    IReadOnlyList<Tuple<int, string>> activeReaderTabs = ReaderPage.ActiveTabs;
-                    if (activeReaderTabs.Count == 0)
+                    Tuple<int, string>? lastActiveTab = isCollection
+                        ? ActiveTabTrackers.Collection.Last
+                        : ActiveTabTrackers.Reader.Last;
+                    if (lastActiveTab is null)
                     {
-                        goto case AppSettingsModel.OpenComicBehaviorEnum.OpenInNewTab;
+                        goto case AppSettingsModel.OpenItemBehaviorEnum.OpenInNewTab;
                     }
 
-                    int windowId = activeReaderTabs[activeReaderTabs.Count - 1].Item1;
-                    string tabId = activeReaderTabs[activeReaderTabs.Count - 1].Item2;
                     ActionModel actionModel = ActionModel.Builder.Create(OpenTabProvider.NAME)
                         .AddParameter(OpenTabProvider.PARAM_URL, route.Url)
-                        .AddParameter(OpenTabProvider.PARAM_WINDOW_ID, windowId.ToString())
-                        .AddParameter(OpenTabProvider.PARAM_TAB_ID, tabId)
+                        .AddParameter(OpenTabProvider.PARAM_WINDOW_ID, lastActiveTab.Item1.ToString())
+                        .AddParameter(OpenTabProvider.PARAM_TAB_ID, lastActiveTab.Item2)
                         .Build();
                     actionHandler.HandleNoResult(actionModel);
                 }
                 break;
             default:
                 Logger.F(TAG, $"Unknown enum value {behavior}");
-                goto case AppSettingsModel.OpenComicBehaviorEnum.OpenInCurrentTab;
+                goto case AppSettingsModel.OpenItemBehaviorEnum.OpenInCurrentTab;
         }
     }
 }

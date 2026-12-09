@@ -234,15 +234,28 @@ internal static class AppSettingsModel
         }
     }
 
-    public static OpenComicBehaviorEnum OpenComicDefaultBehavior
+    public static OpenItemBehaviorEnum OpenComicDefaultBehavior
     {
         get
         {
-            return _db.Read(model => ConvertOpenComicDefaultBehaviorFromJson(model.OpenComicDefaultBehavior));
+            return _db.Read(model => ConvertOpenItemBehaviorFromJson(model.OpenComicDefaultBehavior, OpenItemBehaviorEnum.OpenInCurrentTab));
         }
         set
         {
-            _db.Write(model => model.OpenComicDefaultBehavior = ConvertOpenComicDefaultBehaviorToJson(value));
+            _db.Write(model => model.OpenComicDefaultBehavior = ConvertOpenItemBehaviorToJson(value));
+            _db.Save();
+        }
+    }
+
+    public static OpenItemBehaviorEnum OpenCollectionDefaultBehavior
+    {
+        get
+        {
+            return _db.Read(model => ConvertOpenItemBehaviorFromJson(model.OpenCollectionDefaultBehavior, OpenItemBehaviorEnum.OpenInCurrentTab));
+        }
+        set
+        {
+            _db.Write(model => model.OpenCollectionDefaultBehavior = ConvertOpenItemBehaviorToJson(value));
             _db.Save();
         }
     }
@@ -572,25 +585,25 @@ internal static class AppSettingsModel
         };
     }
 
-    private static string ConvertOpenComicDefaultBehaviorToJson(OpenComicBehaviorEnum behavior)
+    private static string ConvertOpenItemBehaviorToJson(OpenItemBehaviorEnum behavior)
     {
         return behavior switch
         {
-            OpenComicBehaviorEnum.OpenInCurrentTab => "OpenInCurrentTab",
-            OpenComicBehaviorEnum.OpenInNewTab => "OpenInNewTab",
-            OpenComicBehaviorEnum.OpenInLastActiveReaderTab => "OpenInLastActiveReaderTab",
+            OpenItemBehaviorEnum.OpenInCurrentTab => "OpenInCurrentTab",
+            OpenItemBehaviorEnum.OpenInNewTab => "OpenInNewTab",
+            OpenItemBehaviorEnum.OpenInLastActiveTab => "OpenInLastActiveTab",
             _ => "OpenInCurrentTab",
         };
     }
 
-    private static OpenComicBehaviorEnum ConvertOpenComicDefaultBehaviorFromJson(string? behavior)
+    private static OpenItemBehaviorEnum ConvertOpenItemBehaviorFromJson(string? behavior, OpenItemBehaviorEnum defaultValue)
     {
         return behavior switch
         {
-            "OpenInCurrentTab" => OpenComicBehaviorEnum.OpenInCurrentTab,
-            "OpenInNewTab" => OpenComicBehaviorEnum.OpenInNewTab,
-            "OpenInLastActiveReaderTab" => OpenComicBehaviorEnum.OpenInLastActiveReaderTab,
-            _ => OpenComicBehaviorEnum.OpenInCurrentTab,
+            "OpenInCurrentTab" => OpenItemBehaviorEnum.OpenInCurrentTab,
+            "OpenInNewTab" => OpenItemBehaviorEnum.OpenInNewTab,
+            "OpenInLastActiveTab" => OpenItemBehaviorEnum.OpenInLastActiveTab,
+            _ => defaultValue,
         };
     }
 
@@ -726,11 +739,11 @@ internal static class AppSettingsModel
         OpenHomePage,
     }
 
-    public enum OpenComicBehaviorEnum
+    public enum OpenItemBehaviorEnum
     {
         OpenInCurrentTab,
         OpenInNewTab,
-        OpenInLastActiveReaderTab,
+        OpenInLastActiveTab,
     }
 
     public enum KeepScreenOnBehaviorEnum
@@ -808,6 +821,9 @@ internal static class AppSettingsModel
 
         [JsonPropertyName("OpenComicDefaultBehavior")]
         public string? OpenComicDefaultBehavior { get; set; }
+
+        [JsonPropertyName("OpenCollectionDefaultBehavior")]
+        public string? OpenCollectionDefaultBehavior { get; set; }
 
         [JsonPropertyName("Language")]
         public string? Language { get; set; }

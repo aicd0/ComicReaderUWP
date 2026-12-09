@@ -732,6 +732,9 @@ En cliquant sur « Continuer », vous confirmez que vous comprenez les risques e
   <data name="Open" xml:space="preserve">
     <value>Ouvrir</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>Comportement par défaut lors de l’ouverture d’une collection</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>Comportement par défaut lors de l’ouverture d’une bande dessinée</value>
   </data>
@@ -744,8 +747,8 @@ En cliquant sur « Continuer », vous confirmez que vous comprenez les risques e
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>Ouvrir dans l’onglet actuel</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>Ouvrir dans le dernier onglet de lecture actif</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>Ouvrir dans le dernier onglet actif</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>Ouvrir dans un nouvel onglet</value>

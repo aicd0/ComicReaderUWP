@@ -34,6 +34,8 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="8" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="8" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock
                 Grid.Row="0"
@@ -58,9 +60,22 @@
                 Grid.Row="2"
                 Grid.Column="2"
                 DisplayMemberPath="Name"
-                ItemsSource="{x:Bind ViewModel.OpenComicDefaultBaheviors, Mode=OneWay}"
-                SelectedIndex="{x:Bind ViewModel.OpenComicDefaultBaheviorIndex, Mode=OneWay}"
+                ItemsSource="{x:Bind ViewModel.OpenComicDefaultBehaviors, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.OpenComicDefaultBehaviorIndex, Mode=OneWay}"
                 SelectionChanged="OpenComicDefaultBehaviorComboBox_SelectionChanged" />
+            <TextBlock
+                Grid.Row="4"
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Text="{x:Bind StringResource.OpenCollectionDefaultBehavior}"
+                TextWrapping="Wrap" />
+            <ComboBox
+                Grid.Row="4"
+                Grid.Column="2"
+                DisplayMemberPath="Name"
+                ItemsSource="{x:Bind ViewModel.OpenCollectionDefaultBehaviors, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.OpenCollectionDefaultBehaviorIndex, Mode=OneWay}"
+                SelectionChanged="OpenCollectionDefaultBehaviorComboBox_SelectionChanged" />
         </Grid>
         <CheckBox
             Margin="0,16,0,0"

@@ -732,6 +732,9 @@ $files</value>
   <data name="Open" xml:space="preserve">
     <value>열기</value>
   </data>
+  <data name="OpenCollectionDefaultBehavior" xml:space="preserve">
+    <value>컬렉션을 열 때의 기본 동작</value>
+  </data>
   <data name="OpenComicDefaultBehavior" xml:space="preserve">
     <value>만화를 열 때의 기본 동작</value>
   </data>
@@ -744,8 +747,8 @@ $files</value>
   <data name="OpenInCurrentTab" xml:space="preserve">
     <value>현재 탭에서 열기</value>
   </data>
-  <data name="OpenInLastActiveReaderTab" xml:space="preserve">
-    <value>마지막으로 활성화된 리더 탭에서 열기</value>
+  <data name="OpenInLastActiveTab" xml:space="preserve">
+    <value>마지막으로 활성화된 탭에서 열기</value>
   </data>
   <data name="OpenInNewTab" xml:space="preserve">
     <value>새 탭에서 열기</value>

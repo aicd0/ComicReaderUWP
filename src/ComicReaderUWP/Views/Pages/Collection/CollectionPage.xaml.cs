@@ -43,6 +43,7 @@ internal sealed partial class CollectionPage : BasePage
     protected override void OnStart(PageBundle bundle)
     {
         base.OnStart(bundle);
+        ActiveTabTrackers.Collection.Add(WindowId, GetMainPageAbility().TabId);
 
         PageActionHandler.RegisterProvider(new CustomActionProvider(new CustomActionHandler(ViewModel)));
         ItemsView.Initialize(ViewModel.ComicSelection, PageActionHandler);
@@ -66,6 +67,18 @@ internal sealed partial class CollectionPage : BasePage
         {
             CoroutineUtils.Run(() => ComicModel.UpdateCollections(triggerCollectionIds: (long[])[collectionId]));
         }
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        ActiveTabTrackers.Collection.Add(WindowId, GetMainPageAbility().TabId);
+    }
+
+    protected override void OnStop()
+    {
+        base.OnStop();
+        ActiveTabTrackers.Collection.Remove(WindowId, GetMainPageAbility().TabId);
     }
 
     private void ObserveData()
