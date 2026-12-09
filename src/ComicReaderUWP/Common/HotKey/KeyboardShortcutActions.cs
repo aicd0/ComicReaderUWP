@@ -28,6 +28,7 @@ internal static class KeyboardShortcutActions
     public const string OpenDevTools = "OpenDevTools";
     public const string OpenNextComic = "OpenNextComic";
     public const string OpenPreviousComic = "OpenPreviousComic";
+    public const string Refresh = "Refresh";
     public const string ToggleAutoScroll = "ToggleAutoScroll";
     public const string ToggleFullscreen = "ToggleFullscreen";
 
@@ -44,6 +45,7 @@ internal static class KeyboardShortcutActions
         new() { Id = JumpToNextTab, Name = StringResourceProvider.Instance.JumpToNextTab },
         new() { Id = JumpToPreviousTab, Name = StringResourceProvider.Instance.JumpToPreviousTab },
         new() { Id = ToggleFullscreen, Name = StringResourceProvider.Instance.ToggleFullscreen },
+        new() { Id = Refresh, Name = StringResourceProvider.Instance.Refresh },
         new() { Id = GoToFirstPage, Name = StringResourceProvider.Instance.GoToFirstPage, CategoryPath = [StringResourceProvider.Instance.Reader], Scope = ReaderScope },
         new() { Id = GoToLastPage, Name = StringResourceProvider.Instance.GoToLastPage, CategoryPath = [StringResourceProvider.Instance.Reader], Scope = ReaderScope },
         new() { Id = GoToLeftPage, Name = StringResourceProvider.Instance.GoToLeftPage, CategoryPath = [StringResourceProvider.Instance.Reader], Scope = ReaderScope },
@@ -75,6 +77,7 @@ internal static class KeyboardShortcutActions
         CreateShortcut(JumpToPreviousTab, VirtualKey.Tab, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift),
         CreateShortcut(OpenNextComic, VirtualKey.Down, VirtualKeyModifiers.Control),
         CreateShortcut(OpenPreviousComic, VirtualKey.Up, VirtualKeyModifiers.Control),
+        CreateShortcut(Refresh, VirtualKey.F5),
         CreateShortcut(ToggleAutoScroll, VirtualKey.Space),
         CreateShortcut(ToggleFullscreen, VirtualKey.F, VirtualKeyModifiers.Control),
     ];
