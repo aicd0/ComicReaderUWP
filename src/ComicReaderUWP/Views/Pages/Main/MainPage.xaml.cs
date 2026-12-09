@@ -686,11 +686,13 @@ internal sealed partial class MainPage : BasePage
             return;
         }
 
+        bool wasCurrentTab = _currentTab == closingTab;
+
         CloseTabInternal(closingTab);
 
         if (_tabs.Count > 0)
         {
-            if (!string.IsNullOrEmpty(closingTab.InitiateTabId))
+            if (wasCurrentTab && !string.IsNullOrEmpty(closingTab.InitiateTabId))
             {
                 for (int i = 0; i < _tabs.Count; i++)
                 {
