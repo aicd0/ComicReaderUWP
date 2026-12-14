@@ -29,6 +29,7 @@ internal sealed partial class ComicInfoPage : BasePage
     private const string REGEX_URL = @"https?:\/\/[a-zA-Z0-9\-._~%]+(?:\.[a-zA-Z0-9\-._~%]+)+(?:\/[^\s]*)?";
 
     private readonly ComicInfoPageViewModel ViewModel = new();
+    private string? _comicDescription = null;
 
     public ComicInfoPage()
     {
@@ -91,6 +92,12 @@ internal sealed partial class ComicInfoPage : BasePage
 
         ViewModel.ComicDescriptionLiveData.ObserveSticky(this, description =>
         {
+            if (_comicDescription == description)
+            {
+                return;
+            }
+
+            _comicDescription = description;
             FillRichTextInlines(TbComicDescription.Inlines, description);
             TbComicDescription.Visibility = TbComicDescription.Inlines.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         });
