@@ -9,13 +9,7 @@ public interface IPlugin
 {
     string Name { get; }
 
-    string Publisher { get; }
-
-    string Description { get; }
-
     IconSource? Icon { get; }
-
-    string Version { get; }
 
     void Initialize(IPluginContext context);
 }

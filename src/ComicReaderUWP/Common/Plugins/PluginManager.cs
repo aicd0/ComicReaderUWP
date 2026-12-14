@@ -66,9 +66,16 @@ internal partial class PluginManager
 
             Logger.I(TAG, $"Loaded assembly '{pluginFile}'");
             List<PluginContext> plugins = [];
+            HashSet<string> pluginNames = [];
             foreach (IPlugin plugin in loadContext.Plugins)
             {
-                string name = plugin.Name;
+                string? name = GetPluginName(plugin);
+                if (name is null)
+                {
+                    continue;
+                }
+
+                pluginNames.Add(name);
                 if (!PluginNameRegex().IsMatch(name))
                 {
                     Logger.E(TAG, $"Invalid plugin name: '{name}'");
@@ -81,12 +88,26 @@ internal partial class PluginManager
                     continue;
                 }
 
-                PluginContext pluginContext = new(plugin, pluginFile, loadContext);
+                if (!loadContext.PluginMetadata.TryGetValue(name, out PluginMetaEntry? metadata))
+                {
+                    Logger.E(TAG, $"Missing metadata for plugin '{name}' in 'PluginMeta.json' of '{Path.GetFileName(pluginFile)}'");
+                    continue;
+                }
+
+                PluginContext pluginContext = new(plugin, name, metadata, pluginFile, loadContext);
                 _plugins.Add(name, pluginContext);
 
                 if (!InitTaskManager.Instance.SafeMode && !_disabledPlugins.ContainsKey(pluginContext.Name))
                 {
                     plugins.Add(pluginContext);
+                }
+            }
+
+            foreach (string metaPluginName in loadContext.PluginMetadata.Keys)
+            {
+                if (!pluginNames.Contains(metaPluginName))
+                {
+                    Logger.W(TAG, $"Plugin '{metaPluginName}' is listed in 'PluginMeta.json' of '{Path.GetFileName(pluginFile)}' but not found in the assembly");
                 }
             }
 
@@ -368,6 +389,7 @@ internal partial class PluginManager
         return new()
         {
             AssemblyLoader = loadContext,
+            PluginMetadata = meta.Plugins,
             Plugins = plugins,
             XamlMetadataProviders = xamlMetaProviders,
             PluginRootDirectoryPath = extractDir,
@@ -423,20 +445,57 @@ internal partial class PluginManager
             return null;
         }
 
+        Dictionary<string, PluginMetaEntry> metadata = new();
+        foreach (PluginMetaEntryJsonModel pluginModel in jsonModel.Plugins)
+        {
+            string? name = pluginModel.Name?.Trim();
+            if (string.IsNullOrEmpty(name))
+            {
+                Logger.E(TAG, $"Missing plugin name in '{filePath}'");
+                continue;
+            }
+
+            if (!PluginNameRegex().IsMatch(name))
+            {
+                Logger.E(TAG, $"Invalid plugin name '{name}' in '{filePath}'");
+                continue;
+            }
+
+            string? version = pluginModel.Version?.Trim();
+            if (version is null || !Version.TryParse(version, out _))
+            {
+                Logger.E(TAG, $"Invalid version '{pluginModel.Version}' for plugin '{name}' in '{filePath}'");
+                continue;
+            }
+
+            PluginMetaEntry entry = new()
+            {
+                Version = version,
+                Publisher = pluginModel.Publisher?.Trim() ?? string.Empty,
+                Description = pluginModel.Description?.Trim() ?? string.Empty,
+            };
+
+            if (!metadata.TryAdd(name, entry))
+            {
+                Logger.E(TAG, $"Duplicated plugin '{name}' in '{filePath}'");
+            }
+        }
+
         return new()
         {
+            Plugins = metadata,
             SharedAssemblies = jsonModel.SharedAssemblies,
         };
     }
 
     private static List<T> CreateInstancesFromAssembly<T>(Assembly assembly) where T : class
     {
-        IEnumerable<Type> types;
+        List<Type> types;
         try
         {
-            types = assembly
+            types = [.. assembly
                 .GetTypes()
-                .Where(t => typeof(T).IsAssignableFrom(t) && !t.IsAbstract);
+                .Where(t => typeof(T).IsAssignableFrom(t) && !t.IsAbstract)];
         }
         catch (Exception ex)
         {
@@ -467,14 +526,46 @@ internal partial class PluginManager
     [GeneratedRegex(@"^[a-zA-Z0-9_]+$")]
     private static partial Regex PluginNameRegex();
 
+    private static string? GetPluginName(IPlugin plugin)
+    {
+        try
+        {
+            return plugin.Name;
+        }
+        catch (Exception ex)
+        {
+            Logger.E(TAG, $"Failed to read the name of plugin type '{plugin.GetType().FullName}'", ex);
+            return null;
+        }
+    }
+
     private class PluginMeta
     {
+        public required Dictionary<string, PluginMetaEntry> Plugins { get; set; }
         public List<string> SharedAssemblies { get; set; } = [];
     }
 
     private class PluginMetaJsonModel
     {
+        [JsonPropertyName("Plugins")]
+        public List<PluginMetaEntryJsonModel> Plugins { get; set; } = [];
+
         [JsonPropertyName("SharedAssemblies")]
         public List<string> SharedAssemblies { get; set; } = [];
+    }
+
+    private class PluginMetaEntryJsonModel
+    {
+        [JsonPropertyName("Name")]
+        public string? Name { get; set; }
+
+        [JsonPropertyName("Version")]
+        public string? Version { get; set; }
+
+        [JsonPropertyName("Publisher")]
+        public string? Publisher { get; set; }
+
+        [JsonPropertyName("Description")]
+        public string? Description { get; set; }
     }
 }
