@@ -124,6 +124,12 @@ internal partial class MainPageViewModel : INotifyPropertyChanged
         _actionHandler = actionHandler;
     }
 
+    public void OpenFile()
+    {
+        ActionModel actionModel = ActionModel.Builder.Create(OpenFileProvider.NAME).Build();
+        _actionHandler.HandleNoResult(actionModel);
+    }
+
     public void ExitApp()
     {
         ApplicationService.StartExiting();
@@ -167,11 +173,8 @@ internal partial class MainPageViewModel : INotifyPropertyChanged
         {
             Text = StringResourceProvider.Instance.OpenFile,
             Icon = new FontIconSource() { Glyph = "\uE8E5" },
-            Click = () =>
-            {
-                ActionModel actionModel = ActionModel.Builder.Create(OpenFileProvider.NAME).Build();
-                _actionHandler.HandleNoResult(actionModel);
-            },
+            ShortcutAction = KeyboardShortcutActions.OpenFile,
+            Click = OpenFile,
         });
 
         items.Add(new SeparatorMenuFlyoutItemModel());

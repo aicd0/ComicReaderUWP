@@ -428,6 +428,9 @@ internal sealed partial class MainPage : BasePage
             case KeyboardShortcutActions.AddNewWindow:
                 MainWindow.Open();
                 return true;
+            case KeyboardShortcutActions.OpenFile:
+                ViewModel.OpenFile();
+                return true;
             case KeyboardShortcutActions.CloseTab:
                 if (RootTabView.SelectedItem is TabViewItem closingTab)
                 {
