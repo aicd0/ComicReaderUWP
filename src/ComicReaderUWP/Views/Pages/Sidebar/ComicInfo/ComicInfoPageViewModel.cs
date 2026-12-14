@@ -94,6 +94,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _comicTitle1;
         set
         {
+            if (_comicTitle1 == value)
+            {
+                return;
+            }
+
             _comicTitle1 = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ComicTitle1)));
         }
@@ -105,6 +110,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _comicTitle2;
         set
         {
+            if (_comicTitle2 == value)
+            {
+                return;
+            }
+
             _comicTitle2 = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ComicTitle2)));
         }
@@ -116,6 +126,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _releaseDateText;
         set
         {
+            if (_releaseDateText == value)
+            {
+                return;
+            }
+
             _releaseDateText = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ReleaseDateText)));
         }
@@ -132,12 +147,17 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         }
     }
 
-    private string _comicDir = "";
+    private string _comicDir = string.Empty;
     public string ComicDir
     {
         get => _comicDir;
         set
         {
+            if (_comicDir == value)
+            {
+                return;
+            }
+
             _comicDir = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ComicDir)));
         }
@@ -470,13 +490,14 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
 
     private void UpdateImageDescriptions()
     {
-        ImageDescriptions.Clear();
-        if (_selectedComic != _rootComic)
+        IReadOnlyList<string> imageDescriptions = _selectedComic == _rootComic ? _imageDescriptions : [];
+        if (ImageDescriptions.SequenceEqual(imageDescriptions))
         {
             return;
         }
 
-        foreach (string imageDescription in _imageDescriptions)
+        ImageDescriptions.Clear();
+        foreach (string imageDescription in imageDescriptions)
         {
             ImageDescriptions.Add(imageDescription);
         }
