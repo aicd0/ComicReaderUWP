@@ -38,11 +38,12 @@ internal partial class PluginContext : IPluginContext
 
     private IPlugin _plugin { get; init; }
 
-    public PluginContext(IPlugin plugin, string pluginFilePath, PluginFileLoadContext loadContext)
+    public PluginContext(IPlugin plugin, string name, PluginMetaEntry metadata, string pluginFilePath, PluginFileLoadContext loadContext)
     {
-        Name = plugin.Name;
-        Publisher = plugin.Publisher;
-        Description = plugin.Description;
+        Name = name;
+        Publisher = metadata.Publisher;
+        Description = metadata.Description;
+        Version = metadata.Version;
         PluginFilePath = pluginFilePath;
         LoadContext = loadContext;
         _plugin = plugin;
@@ -60,8 +61,8 @@ internal partial class PluginContext : IPluginContext
     public string Name { get; init; }
     public string Publisher { get; init; }
     public string Description { get; init; }
-    public IconSource? Icon => SafeAction(() => _plugin.Icon, null);
-    public string Version => SafeAction(() => _plugin.Version, string.Empty);
+    public string Version { get; init; }
+    public IconSource? Icon => IsActive ? SafeAction(() => _plugin.Icon, null) : null;
     public string PluginFilePath { get; init; }
     public PluginFileLoadContext LoadContext { get; init; }
     public bool IsActive => Status == PluginStatusEnum.Initialized;

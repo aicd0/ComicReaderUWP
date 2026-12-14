@@ -12,6 +12,7 @@ namespace ComicReaderUWP.Common.Plugins;
 internal class PluginFileLoadContext
 {
     public required PluginAssemblyLoader AssemblyLoader { get; init; }
+    public required IReadOnlyDictionary<string, PluginMetaEntry> PluginMetadata { get; init; }
     public IReadOnlyCollection<IPlugin> Plugins { get; init; } = [];
     public IReadOnlyCollection<IXamlMetadataProvider> XamlMetadataProviders { get; init; } = [];
     public string PluginRootDirectoryPath { get; init; } = string.Empty;
