@@ -9,7 +9,8 @@
 using System.Drawing;
 using System.Reflection;
 
-using ComicReaderUWP.Core.Common.Native;
+using Windows.Win32;
+using Windows.Win32.UI.Accessibility;
 
 namespace ComicReaderUWP.Core.Common.AppEnvironment;
 
@@ -23,7 +24,7 @@ internal static class WindowsHelper
 
     private const uint WINEVENT_OUTOFCONTEXT = 0u;
 
-    private static readonly IDictionary<NativeModels.WinEventDelegate, nint> _hooks;
+    private static readonly IDictionary<WINEVENTPROC, UnhookWinEventSafeHandle> _hooks;
 
     private const int DESKTOPVERTRES = 117;
 
@@ -39,19 +40,19 @@ internal static class WindowsHelper
 
     public static dynamic WpfApplication { get; }
 
-    public static event NativeModels.WinEventDelegate OnMinimized
+    public static event WINEVENTPROC OnMinimized
     {
         add
         {
             uint id = (uint)Environment.ProcessId;
-            nint value2 = NativeMethods.SetWinEventHook(22u, 23u, nint.Zero, value, id, 0u, 0u);
-            _hooks.Add(value, value2);
+            UnhookWinEventSafeHandle hook = PInvoke.SetWinEventHook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND, null, value, id, 0u, WINEVENT_OUTOFCONTEXT);
+            _hooks.Add(value, hook);
         }
         remove
         {
-            if (_hooks.TryGetValue(value, out nint value2))
+            if (_hooks.Remove(value, out UnhookWinEventSafeHandle hook))
             {
-                NativeMethods.UnhookWinEvent(value2);
+                hook.Dispose();
             }
         }
     }
@@ -84,7 +85,7 @@ internal static class WindowsHelper
 
     static WindowsHelper()
     {
-        _hooks = new Dictionary<NativeModels.WinEventDelegate, nint>();
+        _hooks = new Dictionary<WINEVENTPROC, UnhookWinEventSafeHandle>();
         try
         {
             Assembly assembly = GetAssembly("PresentationFramework");
