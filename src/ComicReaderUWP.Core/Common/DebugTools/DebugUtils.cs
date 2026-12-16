@@ -4,11 +4,14 @@
 using System.Text;
 
 using ComicReaderUWP.Core.Common.Constants;
-using ComicReaderUWP.Core.Common.Native;
 using ComicReaderUWP.Core.Common.ServiceManagement;
 using ComicReaderUWP.Core.Common.ServiceManagement.Services;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Database.Misc;
+
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace ComicReaderUWP.Core.Common.DebugTools;
 
@@ -103,7 +106,7 @@ public static class DebugUtils
             sb.Append("Caller stack trace:\n");
             sb.Append(new System.Diagnostics.StackTrace(true).ToString());
             string text = sb.ToString();
-            NativeMethods.MessageBoxW(nint.Zero, text, "Comic Reader UWP", 0x00000010);
+            PInvoke.MessageBox(HWND.Null, text, "Comic Reader UWP", MESSAGEBOX_STYLE.MB_ICONERROR);
         }
 
         Logger.E(TAG, message, ex);

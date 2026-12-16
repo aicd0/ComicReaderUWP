@@ -25,6 +25,8 @@ SetForegroundWindow
 SetWindowLong
 SetWindowPlacement
 SetWindowPos
+SetWinEventHook
 ShowWindow
+UnhookWinEvent
 UnregisterHotKey
 WHEEL_DELTA
