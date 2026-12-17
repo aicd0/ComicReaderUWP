@@ -302,7 +302,7 @@ class FavoriteModel : JsonDatabase<FavoriteModel.JsonModel>
 
     private static void DispatchUpdateEvent()
     {
-        GlobalEvent.Instance.FavoriteUpdated.Emit(0);
+        GlobalEvent.FavoriteUpdated.Emit(0);
     }
 
     private static FavoriteNode? ConvertToDomainNode(JsonNodeModel? node)

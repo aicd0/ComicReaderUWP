@@ -249,6 +249,6 @@ internal static class CollectionModel
 
     private static void DispatchUpdateEvent(IEnumerable<long> collectionIds)
     {
-        GlobalEvent.Instance.CollectionUpdated.Emit(collectionIds);
+        GlobalEvent.CollectionUpdated.Emit(collectionIds);
     }
 }

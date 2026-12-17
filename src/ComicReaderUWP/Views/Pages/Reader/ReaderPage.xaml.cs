@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -163,9 +163,9 @@ internal sealed partial class ReaderPage : BasePage
 
     private void ObserveData()
     {
-        GlobalEvent.Instance.FavoriteUpdated.Observe(this, _ => ViewModel.UpdateFavoriteStatus());
+        GlobalEvent.FavoriteUpdated.Observe(this, _ => ViewModel.UpdateFavoriteStatus());
 
-        GlobalEvent.Instance.ComicUpdated.Observe(this, ids =>
+        GlobalEvent.ComicUpdated.Observe(this, ids =>
         {
             ComicModel? comic = ViewModel.Comic;
             if (comic is null || !ids.Contains(comic.Id))

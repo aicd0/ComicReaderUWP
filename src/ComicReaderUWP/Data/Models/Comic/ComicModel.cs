@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -43,8 +43,8 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
 
     static ComicModel()
     {
-        GlobalEvent.Instance.CollectionUpdated.Observe(AlwaysActiveLifecycleOwner.Instance, ids => _ = UpdateCollections(triggerCollectionIds: ids));
-        GlobalEvent.Instance.ComicUpdated.Observe(AlwaysActiveLifecycleOwner.Instance, ids => _ = UpdateCollections(triggerComicIds: ids));
+        GlobalEvent.CollectionUpdated.Observe(AlwaysActiveLifecycleOwner.Instance, ids => _ = UpdateCollections(triggerCollectionIds: ids));
+        GlobalEvent.ComicUpdated.Observe(AlwaysActiveLifecycleOwner.Instance, ids => _ = UpdateCollections(triggerComicIds: ids));
     }
 
     //
@@ -957,7 +957,7 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
             return;
         }
 
-        GlobalEvent.Instance.ComicUpdated.EmitDelayed(filtered, delay);
+        GlobalEvent.ComicUpdated.EmitDelayed(filtered, delay);
     }
 
     //

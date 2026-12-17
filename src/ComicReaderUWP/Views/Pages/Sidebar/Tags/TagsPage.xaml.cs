@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System.Collections.Generic;
@@ -40,12 +40,12 @@ internal sealed partial class TagsPage : BasePage
 
     private void ObserveData()
     {
-        GlobalEvent.Instance.TagInfoUpdated.Observe(this, _ =>
+        GlobalEvent.TagInfoUpdated.Observe(this, _ =>
         {
             ViewModel.UpdateTags();
         });
 
-        GlobalEvent.Instance.ComicUpdated.Observe(this, _ =>
+        GlobalEvent.ComicUpdated.Observe(this, _ =>
         {
             ViewModel.UpdateTags();
         });

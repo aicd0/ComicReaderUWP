@@ -128,7 +128,7 @@ internal class ComicHistoryItemModel
 
     private static void DispatchUpdateEvent()
     {
-        GlobalEvent.Instance.HistoryUpdated.Emit(0);
+        GlobalEvent.HistoryUpdated.Emit(0);
     }
 
     private static Task<T> Enqueue<T>(Func<T> op)
