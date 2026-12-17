@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System.Collections.Generic;
@@ -41,12 +41,12 @@ internal sealed partial class FilterPresetsPage : BasePage
 
     private void ObserveData()
     {
-        GlobalEvent.Instance.ComicUpdated.Observe(this, _ =>
+        GlobalEvent.ComicUpdated.Observe(this, _ =>
         {
             ViewModel.UpdateComics();
         });
 
-        GlobalEvent.Instance.FilterUpdated.Observe(this, _ =>
+        GlobalEvent.FilterUpdated.Observe(this, _ =>
         {
             ViewModel.UpdateComics();
         });

@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -50,19 +50,19 @@ internal sealed partial class ComicInfoPage : BasePage
 
     private void ObserveData()
     {
-        GlobalEvent.Instance.ComicUpdated.Observe(this, ViewModel.OnComicUpdated);
+        GlobalEvent.ComicUpdated.Observe(this, ViewModel.OnComicUpdated);
 
-        GlobalEvent.Instance.CollectionUpdated.Observe(this, _ =>
+        GlobalEvent.CollectionUpdated.Observe(this, _ =>
         {
             ViewModel.RefreshTargets();
         });
 
-        GlobalEvent.Instance.FavoriteUpdated.Observe(this, _ =>
+        GlobalEvent.FavoriteUpdated.Observe(this, _ =>
         {
             ViewModel.Reload();
         });
 
-        GlobalEvent.Instance.TagInfoUpdated.Observe(this, _ =>
+        GlobalEvent.TagInfoUpdated.Observe(this, _ =>
         {
             ViewModel.Reload();
         });

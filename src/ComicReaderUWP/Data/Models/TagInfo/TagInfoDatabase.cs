@@ -35,6 +35,6 @@ internal static class TagInfoDatabase
 
     public static void DispatchTagInfoUpdateEvents()
     {
-        GlobalEvent.Instance.TagInfoUpdated.Emit(0);
+        GlobalEvent.TagInfoUpdated.Emit(0);
     }
 }

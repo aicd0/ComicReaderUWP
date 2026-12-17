@@ -1,4 +1,4 @@
-// Copyright (c) aicd0. All rights reserved.
+﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System.Collections.Generic;
@@ -52,7 +52,7 @@ internal sealed partial class FavoritePage : BasePage
 
     private void ObserveData()
     {
-        GlobalEvent.Instance.FavoriteUpdated.Observe(this, _ =>
+        GlobalEvent.FavoriteUpdated.Observe(this, _ =>
         {
             CoroutineUtils.Run(Update);
         });
