@@ -4,7 +4,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 
-using ComicReaderUWP.Core.Test;
+using ComicReaderUWP.Core.Helpers;
 using ComicReaderUWP.UserControls.Reader.Imaging;
 
 namespace ComicReaderUWP.UserControls.Reader.PageLayout;
