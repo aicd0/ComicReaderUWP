@@ -35,6 +35,7 @@
 		<UseVSHostingProcess>false</UseVSHostingProcess>
 		<UseWinUI>true</UseWinUI>
 		<WarningsNotAsErrors>NU1903</WarningsNotAsErrors>
+		<WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
 		<UseDotNetNativeToolchain>true</UseDotNetNativeToolchain>
 	</PropertyGroup>
 
