@@ -1,7 +1,7 @@
 # <img src="docs/Images/AppLogo.png" width="32"> Comic Reader UWP
-The Comic Reader UWP is a modern Windows app written in C#. The app provided basic functionality for comic reading, along with some common utilities such as file management, searching, tagging, rating, etc.
+Comic Reader UWP is a modern Windows comic reader written in C#. It provides core comic reading functionality along with common utilities such as comic library management, search, tagging, rating, and more.
 
-Comic Reader UWP irregularly ships with new features and bug fixes. You can get the latest version of Comic Reader UWP in the [Microsoft Store](https://www.microsoft.com/store/apps/9NS9FG32DCP5).
+Comic Reader UWP ships with new features and bug fixes from time to time. You can get the latest version from the [Microsoft Store](https://www.microsoft.com/store/apps/9NS9FG32DCP5).
 
 ![Comic Reader UWP Screenshot](docs/Images/ComicReaderUWPScreenshot.png)
 
