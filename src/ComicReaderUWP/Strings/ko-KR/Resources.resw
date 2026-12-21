@@ -327,6 +327,9 @@
   <data name="Default" xml:space="preserve">
     <value>기본</value>
   </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>기본 출시일 형식</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>기본 태그</value>
   </data>

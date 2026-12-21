@@ -327,6 +327,9 @@
   <data name="Default" xml:space="preserve">
     <value>По умолчанию</value>
   </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>Формат даты выхода по умолчанию</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>Теги по умолчанию</value>
   </data>

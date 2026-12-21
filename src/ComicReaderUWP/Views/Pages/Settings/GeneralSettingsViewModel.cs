@@ -1,6 +1,7 @@
 ﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ using System.Threading.Tasks;
 using ComicReaderUWP.Common.Localization;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Imaging;
+using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Models.Misc;
 
 namespace ComicReaderUWP.Views.Pages.Settings;
@@ -95,6 +97,28 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    private List<ReleaseDateFormatEntry> _defaultReleaseDateFormats = [];
+    public List<ReleaseDateFormatEntry> DefaultReleaseDateFormats
+    {
+        get => _defaultReleaseDateFormats;
+        set
+        {
+            _defaultReleaseDateFormats = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DefaultReleaseDateFormats)));
+        }
+    }
+
+    private int _defaultReleaseDateFormatIndex = 0;
+    public int DefaultReleaseDateFormatIndex
+    {
+        get => _defaultReleaseDateFormatIndex;
+        set
+        {
+            _defaultReleaseDateFormatIndex = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DefaultReleaseDateFormatIndex)));
+        }
+    }
+
     private bool _isClearHistoryEnabled = false;
     public bool IsClearHistoryEnabled
     {
@@ -145,39 +169,6 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
         Shared.UpdateStarted += Update;
     }
 
-    public void SetCloseLastTabBehavior(int index)
-    {
-        if (index == _closeLastTabBehaviorIndex || index < 0 || index >= _closeLastTabBehaviors.Count)
-        {
-            return;
-        }
-
-        _closeLastTabBehaviorIndex = index;
-        AppSettingsModel.CloseLastTabBehavior = _closeLastTabBehaviors[index].Behavior;
-    }
-
-    public void SetOpenComicDefaultBehavior(int index)
-    {
-        if (index == _openComicDefaultBehaviorIndex || index < 0 || index >= _openComicDefaultBehaviors.Count)
-        {
-            return;
-        }
-
-        _openComicDefaultBehaviorIndex = index;
-        AppSettingsModel.OpenComicDefaultBehavior = _openComicDefaultBehaviors[index].Behavior;
-    }
-
-    public void SetOpenCollectionDefaultBehavior(int index)
-    {
-        if (index == _openCollectionDefaultBehaviorIndex || index < 0 || index >= _openCollectionDefaultBehaviors.Count)
-        {
-            return;
-        }
-
-        _openCollectionDefaultBehaviorIndex = index;
-        AppSettingsModel.OpenCollectionDefaultBehavior = _openCollectionDefaultBehaviors[index].Behavior;
-    }
-
     public void SetImageMemoryCacheCapacity(int megabytes)
     {
         if (megabytes == _imageMemoryCacheCapacity)
@@ -196,6 +187,7 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
     {
         UpdateCloseLastTabBehavior();
         UpdateOpenItemBehaviors();
+        UpdateDefaultReleaseDateFormat();
         UpdateCommonSettings();
         CoroutineUtils.Run(UpdateHistory);
     }
@@ -252,6 +244,19 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    private void UpdateDefaultReleaseDateFormat()
+    {
+        List<ReleaseDateFormatEntry> entries = [
+            new(ReleaseDateFormatEnum.Short),
+            new(ReleaseDateFormatEnum.Long),
+            new(ReleaseDateFormatEnum.Year),
+        ];
+        ReleaseDateFormatEnum format = AppSettingsModel.DefaultReleaseDateFormat;
+        int selectedIndex = entries.FindIndex(entry => entry.Format == format);
+        DefaultReleaseDateFormats = entries;
+        DefaultReleaseDateFormatIndex = selectedIndex >= 0 ? selectedIndex : 0;
+    }
+
     private void UpdateCommonSettings()
     {
         EnableCompressedFileCache = AppSettingsModel.EnableCompressedFileCache;
@@ -270,6 +275,13 @@ internal partial class GeneralSettingsViewModel : INotifyPropertyChanged
     //
     // Types
     //
+
+    public class ReleaseDateFormatEntry(ReleaseDateFormatEnum format)
+    {
+        public ReleaseDateFormatEnum Format => format;
+
+        public string Name => ReleaseDateFormatEnumExt.Format(DateTime.Now, format);
+    }
 
     public class CloseLastTabBehaviorEntry(AppSettingsModel.CloseLastTabBehaviorEnum behavior)
     {

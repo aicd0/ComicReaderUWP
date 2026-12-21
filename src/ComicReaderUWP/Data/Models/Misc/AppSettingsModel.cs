@@ -14,6 +14,7 @@ using ComicReaderUWP.Core.Common.Lifecycle;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Database.JSON;
 using ComicReaderUWP.Data.Database;
+using ComicReaderUWP.Data.Models.Comic;
 
 using Windows.Globalization;
 using Windows.System;
@@ -115,6 +116,19 @@ internal static class AppSettingsModel
         set
         {
             _db.Write(model => model.DefaultArchiveCodePage = value);
+            _db.Save();
+        }
+    }
+
+    public static ReleaseDateFormatEnum DefaultReleaseDateFormat
+    {
+        get
+        {
+            return _db.Read(model => ConvertReleaseDateFormatFromJson(model.DefaultReleaseDateFormat));
+        }
+        set
+        {
+            _db.Write(model => model.DefaultReleaseDateFormat = ConvertReleaseDateFormatToJson(value));
             _db.Save();
         }
     }
@@ -585,6 +599,26 @@ internal static class AppSettingsModel
         };
     }
 
+    private static string ConvertReleaseDateFormatToJson(ReleaseDateFormatEnum format)
+    {
+        return format switch
+        {
+            ReleaseDateFormatEnum.Long => ReleaseDateFormatEnumExt.RELEASE_DATE_FORMAT_LONG,
+            ReleaseDateFormatEnum.Year => ReleaseDateFormatEnumExt.RELEASE_DATE_FORMAT_YEAR,
+            _ => ReleaseDateFormatEnumExt.RELEASE_DATE_FORMAT_SHORT,
+        };
+    }
+
+    private static ReleaseDateFormatEnum ConvertReleaseDateFormatFromJson(string? format)
+    {
+        return format switch
+        {
+            ReleaseDateFormatEnumExt.RELEASE_DATE_FORMAT_LONG => ReleaseDateFormatEnum.Long,
+            ReleaseDateFormatEnumExt.RELEASE_DATE_FORMAT_YEAR => ReleaseDateFormatEnum.Year,
+            _ => ReleaseDateFormatEnum.Short,
+        };
+    }
+
     private static string ConvertOpenItemBehaviorToJson(OpenItemBehaviorEnum behavior)
     {
         return behavior switch
@@ -797,6 +831,9 @@ internal static class AppSettingsModel
 
         [JsonPropertyName("CloseLastTabBehavior")]
         public string? CloseLastTabBehavior { get; set; }
+
+        [JsonPropertyName("DefaultReleaseDateFormat")]
+        public string? DefaultReleaseDateFormat { get; set; }
 
         [JsonPropertyName("ComicFolders")]
         public List<string?>? ComicFolders { get; set; }

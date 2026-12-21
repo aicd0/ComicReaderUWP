@@ -327,6 +327,9 @@
   <data name="Default" xml:space="preserve">
     <value>Por defecto</value>
   </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>Formato de fecha de lanzamiento predeterminado</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>Etiquetas predeterminadas</value>
   </data>

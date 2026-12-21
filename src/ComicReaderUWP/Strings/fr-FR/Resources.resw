@@ -327,6 +327,9 @@
   <data name="Default" xml:space="preserve">
     <value>Défaut</value>
   </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>Format de date de sortie par défaut</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>Balises par défaut</value>
   </data>
