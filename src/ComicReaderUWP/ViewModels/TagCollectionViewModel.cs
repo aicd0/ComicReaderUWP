@@ -126,7 +126,9 @@ internal partial class TagCollectionViewModel(string name) : BaseViewModel, INot
         {
             Text = StringResourceProvider.Instance.Links,
             Icon = new FontIconSource() { Glyph = "\uE71B" },
-            Items = await MenuFlyoutItemsCreator.CreateTagLinkMenuItems(tagCategory, tag, actionHandler),
+            Items = await MenuFlyoutItemsCreator.CreateTagLinkMenuItems(
+                tagCategory, tag, actionHandler,
+                comic: comic),
         });
 
         items.Add(new SimpleMenuFlyoutItemModel()

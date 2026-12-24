@@ -144,12 +144,8 @@
                         Grid.Column="2"
                         Orientation="Horizontal"
                         Spacing="6">
-                        <CalendarDatePicker
-                            Date="{x:Bind ViewModel.ReleaseDate, Mode=OneWay}"
-                            DateChanged="ReleaseDatePicker_DateChanged" />
-                        <ComboBox
-                            ItemsSource="{x:Bind ViewModel.ReleaseDateFormatOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedReleaseDateFormatOption, Mode=TwoWay}">
+                        <CalendarDatePicker Date="{x:Bind ViewModel.ReleaseDate, Mode=OneWay}" DateChanged="ReleaseDatePicker_DateChanged" />
+                        <ComboBox ItemsSource="{x:Bind ViewModel.ReleaseDateFormatOptions}" SelectedItem="{x:Bind ViewModel.SelectedReleaseDateFormatOption, Mode=TwoWay}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ReleaseDateFormatOptionViewModel">
                                     <TextBlock Text="{x:Bind Text, Mode=OneWay}" />
@@ -220,11 +216,24 @@
                         </muxc:ItemsRepeater>
                     </StackPanel>
 
-                    <TextBlock
+                    <StackPanel
                         Grid.Row="14"
                         Grid.Column="0"
-                        Style="{StaticResource FieldNameTextBlockStyle}"
-                        Text="{x:Bind StringResource.Links}" />
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource FieldNameTextBlockStyle}" Text="{x:Bind StringResource.Links}" />
+                        <Button
+                            Margin="2,8.5,0,0"
+                            Padding="4"
+                            VerticalAlignment="Top"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="LinksTipButton_Click">
+                            <Button.Content>
+                                <FontIcon FontSize="12" Glyph="&#xE946;" />
+                            </Button.Content>
+                        </Button>
+                    </StackPanel>
                     <controls:EditLinksView
                         Grid.Row="14"
                         Grid.Column="2"

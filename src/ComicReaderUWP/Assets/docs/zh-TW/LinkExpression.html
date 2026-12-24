@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>連結表達式</title>
+<style>
+body { margin: 24px auto; max-width: 900px; padding: 0 24px; font-family: "Segoe UI", sans-serif; line-height: 1.5; color: #1a1a1a; background: #ffffff; }
+h1 { font-size: 1.6em; }
+h2 { margin-top: 1.8em; padding-bottom: 4px; font-size: 1.2em; border-bottom: 1px solid #d0d0d0; }
+table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+td.term { width: 1%; white-space: nowrap; font-family: Consolas, monospace; }
+td.desc { white-space: normal; }
+td.header { font-weight: 600; text-align: left; border-bottom: 1px solid #d0d0d0; }
+p { margin: 8px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>連結表達式</h1>
+<p>連結 URL 可以包含用於插入值並轉換文字的表達式。</p>
+
+<h2>變數</h2>
+<table>
+<tr><td class="header">變數</td><td class="header">說明</td><td class="header">範圍</td><td class="header">範例</td></tr>
+<tr><td class="term">{tag}</td><td class="desc">標籤名稱。</td><td class="desc">標籤</td><td class="desc">https://example.com/?q=$esc({tag})</td></tr>
+<tr><td class="term">{tag_category}</td><td class="desc">標籤類別名稱。</td><td class="desc">標籤</td><td class="desc">https://example.com/tags/$esc({tag_category})/</td></tr>
+<tr><td class="term">{title}</td><td class="desc">漫畫標題。</td><td class="desc">漫畫</td><td class="desc">https://example.com/?q=$esc({title})</td></tr>
+<tr><td class="term">{title1}</td><td class="desc">漫畫標題 1。</td><td class="desc">漫畫</td><td class="desc">https://example.com/?q=$esc({title1})</td></tr>
+<tr><td class="term">{title2}</td><td class="desc">漫畫標題 2。</td><td class="desc">漫畫</td><td class="desc">https://example.com/?q=$esc({title2})</td></tr>
+</table>
+
+<h2>函式</h2>
+<p>請參閱<a href="StringFunctions.html">字串函式</a>。</p>
+
+<h2>語法規則</h2>
+<p>請參閱<a href="StringExpressionSyntax.html">字串表達式語法</a>。</p>
+</body>
+</html>

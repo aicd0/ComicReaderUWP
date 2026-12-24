@@ -1,12 +1,12 @@
 ﻿// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
-using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using ComicReaderUWP.Core.Common.DebugTools;
+using ComicReaderUWP.Core.Expressions.StringCreator;
 
 namespace ComicReaderUWP.Data.Models.TagInfo;
 
@@ -65,15 +65,25 @@ internal class TagLinkModel
         public string Name { get; set; } = string.Empty;
         public string Link { get; set; } = string.Empty;
 
-        public void ReplaceTagVariables(string tagCategory, string tag)
+        public LinkModel? GetEvaluatedLink(IReadOnlyDictionary<string, string> variables)
         {
-            string tagEscaped = Uri.EscapeDataString(tag);
-            string tagCategoryEscaped = Uri.EscapeDataString(tagCategory);
-            Link = Link
-                .Replace("{%tag}", tagEscaped)
-                .Replace("{%tag_category}", tagCategoryEscaped)
-                .Replace("{%tag_escaped}", tagEscaped)
-                .Replace("{%tag_category_escaped}", tagCategoryEscaped);
+            ExpressionTemplate template = ExpressionParser.Parse(Link);
+
+            string link;
+            try
+            {
+                link = ExpressionEvaluator.Evaluate(template, variables, ExpressionFunctions.Default);
+            }
+            catch (EvaluationException)
+            {
+                return null;
+            }
+
+            return new LinkModel
+            {
+                Name = Name,
+                Link = link,
+            };
         }
     }
 

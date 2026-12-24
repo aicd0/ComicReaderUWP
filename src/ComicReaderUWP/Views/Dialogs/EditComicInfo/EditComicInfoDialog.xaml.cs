@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 using ComicReaderUWP.Common.BaseUI;
+using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Models.Comic;
 
@@ -142,6 +143,11 @@ internal sealed partial class EditComicInfoDialog : BaseContentDialog
     private void ClearReaderSettingsCheckBox_Click(object sender, RoutedEventArgs e)
     {
         ViewModel.SetClearReaderSettings(((CheckBox)sender).IsChecked == true);
+    }
+
+    private void LinksTipButton_Click(object sender, RoutedEventArgs e)
+    {
+        CoroutineUtils.Run(() => ThirdPartyLauncher.OpenDocument("LinkExpression.html"));
     }
 
     private void CoverImageField_Changed(object? sender, EventArgs e)

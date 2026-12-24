@@ -283,9 +283,13 @@ internal static class MenuFlyoutItemsCreator
         return items;
     }
 
-    public static async Task<List<BaseMenuFlyoutItemModel>> CreateTagLinkMenuItems(string tagCategory, string tag, ActionHandler actionHandler)
+    public static async Task<List<BaseMenuFlyoutItemModel>> CreateTagLinkMenuItems(
+        string tagCategory, string tag, ActionHandler actionHandler,
+        ComicModel? comic = null)
     {
         Dictionary<string, TagLinkModel.LinkModel> linkMap = [];
+        Dictionary<string, string>? comicVariables = comic is null ? null : CreateComicVariables(comic);
+        Dictionary<string, string> variables = CreateTagVariables(tagCategory, tag, comicVariables);
 
         TagCategoryInfoModel? tagCategoryInfo = await TagCategoryInfoModel.Get(tagCategory);
         if (tagCategoryInfo is not null)
@@ -293,8 +297,11 @@ internal static class MenuFlyoutItemsCreator
             var linkModel = TagLinkModel.Parse(tagCategoryInfo.GetExt(TagCategoryInfoExt.LINKS));
             foreach (TagLinkModel.LinkModel item in linkModel.Links)
             {
-                item.ReplaceTagVariables(tagCategory, tag);
-                linkMap[item.Name] = item;
+                TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(variables);
+                if (evaluated is not null)
+                {
+                    linkMap[evaluated.Name] = evaluated;
+                }
             }
         }
 
@@ -304,8 +311,11 @@ internal static class MenuFlyoutItemsCreator
             var linkModel = TagLinkModel.Parse(tagInfo.GetExt(TagInfoExt.LINKS));
             foreach (TagLinkModel.LinkModel item in linkModel.Links)
             {
-                item.ReplaceTagVariables(tagCategory, tag);
-                linkMap[item.Name] = item;
+                TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(variables);
+                if (evaluated is not null)
+                {
+                    linkMap[evaluated.Name] = evaluated;
+                }
             }
         }
 
@@ -568,6 +578,7 @@ internal static class MenuFlyoutItemsCreator
     private static async Task<List<BaseMenuFlyoutItemModel>> CreateComicLinkMenuItems(ComicModel comic, ActionHandler actionHandler)
     {
         Dictionary<string, TagLinkModel.LinkModel> linkMap = [];
+        Dictionary<string, string> comicVariables = CreateComicVariables(comic);
 
         foreach (KeyValuePair<string, ComicTagCategory> tagItem in comic.Tags)
         {
@@ -577,11 +588,15 @@ internal static class MenuFlyoutItemsCreator
                 TagLinkModel.Parse(tagCategoryInfo.GetExt(TagCategoryInfoExt.LINKS)).Links;
             foreach (string tag in tagItem.Value.Tags)
             {
+                Dictionary<string, string> tagVariables = CreateTagVariables(tagCategory, tag, comicVariables);
                 foreach (TagLinkModel.LinkModel item in tagCategoryLinks)
                 {
-                    item.Name = $"{item.Name} ({tag})";
-                    item.ReplaceTagVariables(tagCategory, tag);
-                    linkMap[item.Name] = item;
+                    TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(tagVariables);
+                    if (evaluated is not null)
+                    {
+                        evaluated.Name = $"{evaluated.Name} ({tag})";
+                        linkMap[evaluated.Name] = evaluated;
+                    }
                 }
 
                 TagInfoModel? tagInfo = await TagInfoModel.Get(tagCategory, tag);
@@ -590,9 +605,12 @@ internal static class MenuFlyoutItemsCreator
                     var linkModel = TagLinkModel.Parse(tagInfo.GetExt(TagInfoExt.LINKS));
                     foreach (TagLinkModel.LinkModel item in linkModel.Links)
                     {
-                        item.Name = $"{item.Name} ({tag})";
-                        item.ReplaceTagVariables(tagCategory, tag);
-                        linkMap[item.Name] = item;
+                        TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(tagVariables);
+                        if (evaluated is not null)
+                        {
+                            evaluated.Name = $"{evaluated.Name} ({tag})";
+                            linkMap[evaluated.Name] = evaluated;
+                        }
                     }
                 }
             }
@@ -603,7 +621,11 @@ internal static class MenuFlyoutItemsCreator
             var linkModel = TagLinkModel.Parse(linkJson);
             foreach (TagLinkModel.LinkModel item in linkModel.Links)
             {
-                linkMap[item.Name] = item;
+                TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(comicVariables);
+                if (evaluated is not null)
+                {
+                    linkMap[evaluated.Name] = evaluated;
+                }
             }
         }
 
@@ -692,6 +714,24 @@ internal static class MenuFlyoutItemsCreator
         }
 
         return items;
+    }
+
+    private static Dictionary<string, string> CreateComicVariables(ComicModel comic)
+    {
+        return new Dictionary<string, string>
+        {
+            ["title"] = comic.Title,
+            ["title1"] = comic.Title1,
+            ["title2"] = comic.Title2,
+        };
+    }
+
+    private static Dictionary<string, string> CreateTagVariables(string tagCategory, string tag, Dictionary<string, string>? comicVariables)
+    {
+        Dictionary<string, string> variables = comicVariables is null ? [] : new(comicVariables);
+        variables["tag"] = tag;
+        variables["tag_category"] = tagCategory;
+        return variables;
     }
 
     private static string TrimText(string text)

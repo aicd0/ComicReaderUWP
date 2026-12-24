@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>リンク式</title>
+<style>
+body { margin: 24px auto; max-width: 900px; padding: 0 24px; font-family: "Segoe UI", sans-serif; line-height: 1.5; color: #1a1a1a; background: #ffffff; }
+h1 { font-size: 1.6em; }
+h2 { margin-top: 1.8em; padding-bottom: 4px; font-size: 1.2em; border-bottom: 1px solid #d0d0d0; }
+table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+td.term { width: 1%; white-space: nowrap; font-family: Consolas, monospace; }
+td.desc { white-space: normal; }
+td.header { font-weight: 600; text-align: left; border-bottom: 1px solid #d0d0d0; }
+p { margin: 8px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>リンク式</h1>
+<p>リンク URL には、値を挿入してテキストを変換する式を含めることができます。</p>
+
+<h2>変数</h2>
+<table>
+<tr><td class="header">変数</td><td class="header">説明</td><td class="header">スコープ</td><td class="header">例</td></tr>
+<tr><td class="term">{tag}</td><td class="desc">タグ名。</td><td class="desc">タグ</td><td class="desc">https://example.com/?q=$esc({tag})</td></tr>
+<tr><td class="term">{tag_category}</td><td class="desc">タグカテゴリ名。</td><td class="desc">タグ</td><td class="desc">https://example.com/tags/$esc({tag_category})/</td></tr>
+<tr><td class="term">{title}</td><td class="desc">コミックのタイトル。</td><td class="desc">コミック</td><td class="desc">https://example.com/?q=$esc({title})</td></tr>
+<tr><td class="term">{title1}</td><td class="desc">コミックのタイトル 1。</td><td class="desc">コミック</td><td class="desc">https://example.com/?q=$esc({title1})</td></tr>
+<tr><td class="term">{title2}</td><td class="desc">コミックのタイトル 2。</td><td class="desc">コミック</td><td class="desc">https://example.com/?q=$esc({title2})</td></tr>
+</table>
+
+<h2>関数</h2>
+<p><a href="StringFunctions.html">文字列関数</a>を参照してください。</p>
+
+<h2>構文ルール</h2>
+<p><a href="StringExpressionSyntax.html">文字列式の構文</a>を参照してください。</p>
+</body>
+</html>

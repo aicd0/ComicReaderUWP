@@ -84,7 +84,7 @@ internal static class ThirdPartyLauncher
 
     public static async Task<OperationResult> OpenDocument(string filename)
     {
-        string path = Path.Combine("docs", GetDocumentLanguage(), filename);
+        string path = Path.Combine("docs", GetDocumentLanguage(filename), filename);
         return await OpenAssetsFile(path);
     }
 
@@ -208,7 +208,7 @@ internal static class ThirdPartyLauncher
         });
     }
 
-    private static string GetDocumentLanguage()
+    private static string GetDocumentLanguage(string filename)
     {
         CultureInfo culture = EnvironmentProvider.Instance.GetCurrentAppLanguageInfo();
         string docsPath = Path.Combine(AppContext.BaseDirectory, "Assets", "docs");
@@ -220,6 +220,11 @@ internal static class ThirdPartyLauncher
         List<string> languages = [];
         foreach (string directory in Directory.GetDirectories(docsPath))
         {
+            if (!File.Exists(Path.Combine(directory, filename)))
+            {
+                continue;
+            }
+
             languages.Add(Path.GetFileName(directory));
         }
 

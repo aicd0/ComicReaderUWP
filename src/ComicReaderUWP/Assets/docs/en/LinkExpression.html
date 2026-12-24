@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Link expressions</title>
+<style>
+body { margin: 24px auto; max-width: 900px; padding: 0 24px; font-family: "Segoe UI", sans-serif; line-height: 1.5; color: #1a1a1a; background: #ffffff; }
+h1 { font-size: 1.6em; }
+h2 { margin-top: 1.8em; padding-bottom: 4px; font-size: 1.2em; border-bottom: 1px solid #d0d0d0; }
+table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+td.term { width: 1%; white-space: nowrap; font-family: Consolas, monospace; }
+td.desc { white-space: normal; }
+td.header { font-weight: 600; text-align: left; border-bottom: 1px solid #d0d0d0; }
+p { margin: 8px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Link expressions</h1>
+<p>Link URLs can contain expressions that insert values and transform text.</p>
+
+<h2>Variables</h2>
+<table>
+<tr><td class="header">Variable</td><td class="header">Description</td><td class="header">Scope</td><td class="header">Example</td></tr>
+<tr><td class="term">{tag}</td><td class="desc">Tag name.</td><td class="desc">Tag</td><td class="desc">https://example.com/?q=$esc({tag})</td></tr>
+<tr><td class="term">{tag_category}</td><td class="desc">Tag category name.</td><td class="desc">Tag</td><td class="desc">https://example.com/tags/$esc({tag_category})/</td></tr>
+<tr><td class="term">{title}</td><td class="desc">Comic title.</td><td class="desc">Comic</td><td class="desc">https://example.com/?q=$esc({title})</td></tr>
+<tr><td class="term">{title1}</td><td class="desc">Comic title 1.</td><td class="desc">Comic</td><td class="desc">https://example.com/?q=$esc({title1})</td></tr>
+<tr><td class="term">{title2}</td><td class="desc">Comic title 2.</td><td class="desc">Comic</td><td class="desc">https://example.com/?q=$esc({title2})</td></tr>
+</table>
+
+<h2>Functions</h2>
+<p>See <a href="StringFunctions.html">String functions</a>.</p>
+
+<h2>Syntax rules</h2>
+<p>See <a href="StringExpressionSyntax.html">String expression syntax</a>.</p>
+</body>
+</html>

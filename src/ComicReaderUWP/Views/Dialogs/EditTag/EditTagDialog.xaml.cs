@@ -52,6 +52,6 @@ internal sealed partial class EditTagDialog : BaseContentDialog
 
     private void LinksTipButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        CoroutineUtils.Run(() => ThirdPartyLauncher.OpenDocument("TagLinkHelp.html"));
+        CoroutineUtils.Run(() => ThirdPartyLauncher.OpenDocument("LinkExpression.html"));
     }
 }

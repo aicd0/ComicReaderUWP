@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>링크 표현식</title>
+<style>
+body { margin: 24px auto; max-width: 900px; padding: 0 24px; font-family: "Segoe UI", sans-serif; line-height: 1.5; color: #1a1a1a; background: #ffffff; }
+h1 { font-size: 1.6em; }
+h2 { margin-top: 1.8em; padding-bottom: 4px; font-size: 1.2em; border-bottom: 1px solid #d0d0d0; }
+table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+td.term { width: 1%; white-space: nowrap; font-family: Consolas, monospace; }
+td.desc { white-space: normal; }
+td.header { font-weight: 600; text-align: left; border-bottom: 1px solid #d0d0d0; }
+p { margin: 8px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>링크 표현식</h1>
+<p>링크 URL에는 값을 삽입하고 텍스트를 변환하는 표현식을 포함할 수 있습니다.</p>
+
+<h2>변수</h2>
+<table>
+<tr><td class="header">변수</td><td class="header">설명</td><td class="header">범위</td><td class="header">예</td></tr>
+<tr><td class="term">{tag}</td><td class="desc">태그 이름.</td><td class="desc">태그</td><td class="desc">https://example.com/?q=$esc({tag})</td></tr>
+<tr><td class="term">{tag_category}</td><td class="desc">태그 범주 이름.</td><td class="desc">태그</td><td class="desc">https://example.com/tags/$esc({tag_category})/</td></tr>
+<tr><td class="term">{title}</td><td class="desc">만화 제목.</td><td class="desc">만화</td><td class="desc">https://example.com/?q=$esc({title})</td></tr>
+<tr><td class="term">{title1}</td><td class="desc">만화 제목 1.</td><td class="desc">만화</td><td class="desc">https://example.com/?q=$esc({title1})</td></tr>
+<tr><td class="term">{title2}</td><td class="desc">만화 제목 2.</td><td class="desc">만화</td><td class="desc">https://example.com/?q=$esc({title2})</td></tr>
+</table>
+
+<h2>함수</h2>
+<p><a href="StringFunctions.html">문자열 함수</a>를 참조하세요.</p>
+
+<h2>구문 규칙</h2>
+<p><a href="StringExpressionSyntax.html">문자열 표현식 구문</a>을 참조하세요.</p>
+</body>
+</html>
