@@ -774,6 +774,9 @@ En cliquant sur « Continuer », vous confirmez que vous comprenez les risques e
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>Ouvrir le dossier de données utilisateur</value>
   </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>Ouvrir avec</value>
+  </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>Cette opération écrasera les entrées existantes.</value>
   </data>

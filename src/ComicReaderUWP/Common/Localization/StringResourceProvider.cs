@@ -201,6 +201,7 @@ public class StringResourceProvider
     public string OpenPreviousComic => GetResourceString("OpenPreviousComic");
     public string OpenSidebar => GetResourceString("OpenSidebar");
     public string OpenUserDataFolder => GetResourceString("OpenUserDataFolder");
+    public string OpenWith => GetResourceString("OpenWith");
     public string OverwriteExistingEntries => GetResourceString("OverwriteExistingEntries");
     public string PageCount => GetResourceString("PageCount");
     public string PageN => GetResourceString("PageN");

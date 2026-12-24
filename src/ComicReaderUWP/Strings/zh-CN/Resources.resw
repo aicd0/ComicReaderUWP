@@ -774,6 +774,9 @@ $files</value>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>打开用户数据文件夹</value>
   </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>打开方式</value>
+  </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>此操作将覆盖现有条目。</value>
   </data>

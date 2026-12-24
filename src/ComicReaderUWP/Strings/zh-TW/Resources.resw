@@ -772,6 +772,9 @@
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>開啟用戶資料資料夾</value>
   </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>開啟方式</value>
+  </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>此操作將覆蓋現有條目。</value>
   </data>

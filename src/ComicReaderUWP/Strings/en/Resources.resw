@@ -774,6 +774,9 @@ By clicking "Proceed", you confirm that you understand the risks and want to con
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>Open user data folder</value>
   </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>Open with</value>
+  </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>This operation will overwrite existing entries.</value>
   </data>

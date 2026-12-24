@@ -774,6 +774,9 @@ $files</value>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>사용자 데이터 폴더 열기</value>
   </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>연결 프로그램</value>
+  </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>이 작업을 수행하면 기존 항목이 덮어쓰여집니다.</value>
   </data>

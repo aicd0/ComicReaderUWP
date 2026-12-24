@@ -774,6 +774,9 @@ $files</value>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>ユーザーデータフォルダを開く</value>
   </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>プログラムから開く</value>
+  </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>この操作により既存のエントリが上書きされます。</value>
   </data>

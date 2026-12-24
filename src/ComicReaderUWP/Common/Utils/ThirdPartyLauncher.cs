@@ -14,6 +14,7 @@ using ComicReaderUWP.Core.Common.AppEnvironment;
 using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Storage;
 using ComicReaderUWP.Core.Common.Threading;
+using ComicReaderUWP.Views.AppWindows.Main;
 
 using Windows.Storage;
 using Windows.System;
@@ -94,6 +95,40 @@ internal static class ThirdPartyLauncher
             FileName = path,
             UseShellExecute = true
         }, waitForExit: false);
+    }
+
+    public static Task<OperationResult> OpenFileWithDialog(string path, int windowId)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return Task.FromResult(OperationResultExt.Failure(TAG, "Path is empty.", isFatal: true));
+        }
+
+        MainWindow? window = App.Instance.WindowManager.GetWindow(windowId);
+        if (window is null)
+        {
+            return Task.FromResult(OperationResultExt.Failure(TAG, "Window not found.", isFatal: true));
+        }
+
+        return MainThreadUtils.PostInMainThread(async () =>
+        {
+            try
+            {
+                StorageFile file = await StorageFile.GetFileFromPathAsync(path);
+                LauncherOptions options = new()
+                {
+                    DisplayApplicationPicker = true,
+                };
+                WinRT.Interop.InitializeWithWindow.Initialize(options, window.WindowHandle);
+                await Launcher.LaunchFileAsync(file, options);
+            }
+            catch (Exception ex)
+            {
+                return OperationResultExt.Failure(TAG, ex);
+            }
+
+            return OperationResultExt.Success();
+        });
     }
 
     public static async Task<OperationResult<string>> EditTemporaryTextFileAsync(string filename, IEnumerable<string> lines)
