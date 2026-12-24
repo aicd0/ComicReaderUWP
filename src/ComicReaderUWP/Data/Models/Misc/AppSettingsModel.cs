@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -116,6 +116,19 @@ internal static class AppSettingsModel
         set
         {
             _db.Write(model => model.DefaultArchiveCodePage = value);
+            _db.Save();
+        }
+    }
+
+    public static LinksModel DefaultLinks
+    {
+        get
+        {
+            return _db.Read(model => LinksModel.FromJsonModel(model.DefaultLinks));
+        }
+        set
+        {
+            _db.Write(model => model.DefaultLinks = value.ToJsonModel());
             _db.Save();
         }
     }
@@ -831,6 +844,9 @@ internal static class AppSettingsModel
 
         [JsonPropertyName("CloseLastTabBehavior")]
         public string? CloseLastTabBehavior { get; set; }
+
+        [JsonPropertyName("DefaultLinks")]
+        public LinksModel.JsonModel? DefaultLinks { get; set; }
 
         [JsonPropertyName("DefaultReleaseDateFormat")]
         public string? DefaultReleaseDateFormat { get; set; }

@@ -73,6 +73,7 @@ public class StringResourceProvider
     public string Custom => GetResourceString("Custom");
     public string DebugModeWarning => GetResourceString("DebugModeWarning");
     public string Default => GetResourceString("Default");
+    public string DefaultLinks => GetResourceString("DefaultLinks");
     public string DefaultReleaseDateFormat => GetResourceString("DefaultReleaseDateFormat");
     public string DefaultTags => GetResourceString("DefaultTags");
     public string Delete => GetResourceString("Delete");

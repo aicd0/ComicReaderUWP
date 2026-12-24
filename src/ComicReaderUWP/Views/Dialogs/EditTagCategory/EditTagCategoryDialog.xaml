@@ -72,7 +72,7 @@
                 <controls:EditLinksView
                     Grid.Row="2"
                     Grid.Column="2"
-                    Links="{x:Bind ViewModel.Links}" />
+                    Links="{x:Bind ViewModel.Links, Mode=OneWay}" />
             </Grid>
         </ScrollViewer>
         <TextBlock Text="{x:Bind StringResource.OverwriteExistingEntries}" Visibility="{x:Bind ViewModel.OverwriteWarning, Mode=OneWay}" />

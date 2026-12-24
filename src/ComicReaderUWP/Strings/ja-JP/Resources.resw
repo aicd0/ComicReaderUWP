@@ -327,6 +327,9 @@
   <data name="Default" xml:space="preserve">
     <value>デフォルト</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>既定のリンク</value>
+  </data>
   <data name="DefaultReleaseDateFormat" xml:space="preserve">
     <value>発売日のデフォルト形式</value>
   </data>

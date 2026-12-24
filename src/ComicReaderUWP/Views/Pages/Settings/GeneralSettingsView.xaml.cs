@@ -8,6 +8,7 @@ using ComicReaderUWP.Common.BaseUI;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Models.Misc;
+using ComicReaderUWP.Views.Dialogs.EditDefaultLinks;
 
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -90,6 +91,15 @@ internal sealed partial class GeneralSettingsView : BaseUserControl
         {
             AppSettingsModel.DefaultReleaseDateFormat = format;
         }
+    }
+
+    private void EditDefaultLinksButton_Click(object sender, RoutedEventArgs e)
+    {
+        CoroutineUtils.Run(async () =>
+        {
+            var dialog = new EditDefaultLinksDialog();
+            await dialog.ShowAsync(ViewModel.Shared.WindowId);
+        });
     }
 
     private void SaveBrowsingHistoryCheckBox_Click(object sender, RoutedEventArgs e)

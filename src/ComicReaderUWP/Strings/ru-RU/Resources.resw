@@ -327,6 +327,9 @@
   <data name="Default" xml:space="preserve">
     <value>По умолчанию</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>Ссылки по умолчанию</value>
+  </data>
   <data name="DefaultReleaseDateFormat" xml:space="preserve">
     <value>Формат даты выхода по умолчанию</value>
   </data>

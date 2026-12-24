@@ -237,7 +237,7 @@
                     <controls:EditLinksView
                         Grid.Row="14"
                         Grid.Column="2"
-                        Links="{x:Bind ViewModel.Links}" />
+                        Links="{x:Bind ViewModel.Links, Mode=OneWay}" />
 
                     <CheckBox
                         Grid.Row="15"

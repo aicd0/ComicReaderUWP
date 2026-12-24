@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System.Collections.Generic;
@@ -8,39 +8,39 @@ using System.Text.Json.Serialization;
 using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Core.Expressions.StringCreator;
 
-namespace ComicReaderUWP.Data.Models.TagInfo;
+namespace ComicReaderUWP.Data.Models.Misc;
 
-internal class TagLinkModel
+internal class LinksModel
 {
-    private const string TAG = nameof(TagLinkModel);
+    private const string TAG = nameof(LinksModel);
 
-    public static TagLinkModel Parse(string? json)
+    public static LinksModel Parse(string? json)
     {
-        TagLinkModel model = new();
-
         if (string.IsNullOrEmpty(json))
         {
-            return model;
+            return new();
         }
 
-        TagLinksJsonModel? jsonModel = null;
+        JsonModel? jsonModel = null;
         try
         {
-            jsonModel = JsonSerializer.Deserialize<TagLinksJsonModel>(json);
+            jsonModel = JsonSerializer.Deserialize<JsonModel>(json);
         }
         catch (JsonException ex)
         {
             Logger.E(TAG, ex);
         }
 
-        if (jsonModel is null)
-        {
-            return model;
-        }
+        return FromJsonModel(jsonModel);
+    }
 
-        if (jsonModel.Links != null)
+    public static LinksModel FromJsonModel(JsonModel? jsonModel)
+    {
+        LinksModel model = new();
+
+        if (jsonModel?.Links != null)
         {
-            foreach (TagLinkJsonModel? link in jsonModel.Links)
+            foreach (LinkJsonModel? link in jsonModel.Links)
             {
                 if (link is null)
                 {
@@ -87,34 +87,37 @@ internal class TagLinkModel
         }
     }
 
-    public string Serialize()
+    public JsonModel ToJsonModel()
     {
-        TagLinksJsonModel jsonModel = new()
+        JsonModel jsonModel = new()
         {
             Links = [],
         };
 
         foreach (LinkModel link in Links)
         {
-            TagLinkJsonModel linkJsonModel = new()
+            jsonModel.Links.Add(new LinkJsonModel
             {
                 Name = link.Name,
                 Link = link.Link,
-            };
-
-            jsonModel.Links.Add(linkJsonModel);
+            });
         }
 
-        return JsonSerializer.Serialize(jsonModel);
+        return jsonModel;
     }
 
-    private class TagLinksJsonModel
+    public string Serialize()
+    {
+        return JsonSerializer.Serialize(ToJsonModel());
+    }
+
+    public class JsonModel
     {
         [JsonPropertyName("Links")]
-        public List<TagLinkJsonModel?>? Links { get; set; }
+        public List<LinkJsonModel?>? Links { get; set; }
     }
 
-    private class TagLinkJsonModel
+    public class LinkJsonModel
     {
         [JsonPropertyName("Name")]
         public string? Name { get; set; }

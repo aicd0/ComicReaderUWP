@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -22,7 +22,6 @@ using ComicReaderUWP.Core.Common.Lifecycle;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Models.Misc;
-using ComicReaderUWP.Data.Models.TagInfo;
 using ComicReaderUWP.ViewModels;
 
 namespace ComicReaderUWP.Views.Dialogs.EditComicInfo;
@@ -44,7 +43,7 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
     private string? _coverImagePendingFilePath = null;
     private string? _backgroundImagePendingFilePath = null;
     private Dictionary<string, HashSet<string>> _commonTags = [];
-    private List<TagLinkModel.LinkModel> _commonLinks = [];
+    private List<LinksModel.LinkModel> _commonLinks = [];
 
     public EditComicInfoDialogViewModel()
     {
@@ -293,7 +292,17 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
     }
 
-    public ObservableCollection<LinkItemViewModel> Links { get; } = [];
+    private LinksModel _links = new();
+    public LinksModel Links
+    {
+        get => _links;
+        set
+        {
+            _links = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Links)));
+        }
+    }
+
     public ObservableCollection<TagViewModel> TagSuggestions { get; } = [];
     public bool HasTagSuggestions => TagSuggestions.Count > 0;
     public readonly MutableLiveData<bool> TagSuggestionInsertedLiveData = new();
@@ -363,13 +372,13 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         List<KeyValuePair<string, List<string>>> newTags = ParseTagString(_tags);
 
         // Links
-        List<TagLinkModel.LinkModel> DiffLink(List<TagLinkModel.LinkModel> linksA, List<TagLinkModel.LinkModel> linksB)
+        List<LinksModel.LinkModel> DiffLink(List<LinksModel.LinkModel> linksA, List<LinksModel.LinkModel> linksB)
         {
-            List<TagLinkModel.LinkModel> diff = [];
-            foreach (TagLinkModel.LinkModel link in linksA)
+            List<LinksModel.LinkModel> diff = [];
+            foreach (LinksModel.LinkModel link in linksA)
             {
                 bool found = false;
-                foreach (TagLinkModel.LinkModel other in linksB)
+                foreach (LinksModel.LinkModel other in linksB)
                 {
                     if (link.Name == other.Name && link.Link == other.Link)
                     {
@@ -387,12 +396,10 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
             return diff;
         }
 
-        List<TagLinkModel.LinkModel> oldLinks = _commonLinks;
-        List<TagLinkModel.LinkModel> newLinks = Links.ToList()
-            .ConvertAll(i => new TagLinkModel.LinkModel() { Name = i.Name, Link = i.Link })
-            .FindAll(i => !string.IsNullOrWhiteSpace(i.Name) && !string.IsNullOrWhiteSpace(i.Link));
-        List<TagLinkModel.LinkModel> addedLinks = DiffLink(newLinks, oldLinks);
-        List<TagLinkModel.LinkModel> removedLinks = DiffLink(oldLinks, newLinks);
+        List<LinksModel.LinkModel> oldLinks = _commonLinks;
+        List<LinksModel.LinkModel> newLinks = Links.Links;
+        List<LinksModel.LinkModel> addedLinks = DiffLink(newLinks, oldLinks);
+        List<LinksModel.LinkModel> removedLinks = DiffLink(oldLinks, newLinks);
 
         CoroutineUtils.Run(() => BusyStateManager.WithBusyState(async () =>
         {
@@ -1065,13 +1072,13 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
 
     private void InitializeLinks()
     {
-        List<TagLinkModel.LinkModel> commonLinks = [];
+        List<LinksModel.LinkModel> commonLinks = [];
         for (int i = 0; i < _comics.Count; i++)
         {
             ComicModel comic = _comics[i];
             string? linkJson = comic.GetExt(ComicExt.LINKS);
-            var linkModel = TagLinkModel.Parse(linkJson);
-            List<TagLinkModel.LinkModel> comicLinks = [];
+            var linkModel = LinksModel.Parse(linkJson);
+            List<LinksModel.LinkModel> comicLinks = [];
             if (linkModel is not null)
             {
                 comicLinks.AddRange(linkModel.Links);
@@ -1085,11 +1092,11 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
             {
                 for (int j = commonLinks.Count - 1; j >= 0; j--)
                 {
-                    TagLinkModel.LinkModel link = commonLinks[j];
+                    LinksModel.LinkModel link = commonLinks[j];
                     bool found = false;
                     for (int k = 0; k < comicLinks.Count; k++)
                     {
-                        TagLinkModel.LinkModel comicLink = comicLinks[k];
+                        LinksModel.LinkModel comicLink = comicLinks[k];
                         if (link.Name == comicLink.Name && link.Link == comicLink.Link)
                         {
                             found = true;
@@ -1112,38 +1119,27 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
         }
 
         _commonLinks = commonLinks;
-
-        foreach (TagLinkModel.LinkModel link in commonLinks)
+        Links = new LinksModel
         {
-            Links.Add(new()
-            {
-                IsPlaceholder = false,
-                Name = link.Name,
-                Link = link.Link,
-            });
-        }
-
-        Links.Add(new()
-        {
-            IsPlaceholder = true,
-        });
+            Links = [.. commonLinks],
+        };
     }
 
-    private static void MergeLinks(ComicModel comic, List<TagLinkModel.LinkModel> addedLinks, List<TagLinkModel.LinkModel> removedLinks)
+    private static void MergeLinks(ComicModel comic, List<LinksModel.LinkModel> addedLinks, List<LinksModel.LinkModel> removedLinks)
     {
         string? linkJson = comic.GetExt(ComicExt.LINKS);
-        var linkModel = TagLinkModel.Parse(linkJson);
-        List<TagLinkModel.LinkModel> comicLinks = [];
+        var linkModel = LinksModel.Parse(linkJson);
+        List<LinksModel.LinkModel> comicLinks = [];
         if (linkModel is not null)
         {
             comicLinks.AddRange(linkModel.Links);
         }
 
-        foreach (TagLinkModel.LinkModel link in removedLinks)
+        foreach (LinksModel.LinkModel link in removedLinks)
         {
             for (int i = comicLinks.Count - 1; i >= 0; i--)
             {
-                TagLinkModel.LinkModel comicLink = comicLinks[i];
+                LinksModel.LinkModel comicLink = comicLinks[i];
                 if (link.Name == comicLink.Name && link.Link == comicLink.Link)
                 {
                     comicLinks.RemoveAt(i);
@@ -1152,10 +1148,10 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
             }
         }
 
-        foreach (TagLinkModel.LinkModel link in addedLinks)
+        foreach (LinksModel.LinkModel link in addedLinks)
         {
             bool found = false;
-            foreach (TagLinkModel.LinkModel comicLink in comicLinks)
+            foreach (LinksModel.LinkModel comicLink in comicLinks)
             {
                 if (link.Name == comicLink.Name && link.Link == comicLink.Link)
                 {
@@ -1170,7 +1166,7 @@ internal partial class EditComicInfoDialogViewModel : INotifyPropertyChanged
             }
         }
 
-        var newLinkModel = new TagLinkModel()
+        var newLinkModel = new LinksModel()
         {
             Links = comicLinks,
         };

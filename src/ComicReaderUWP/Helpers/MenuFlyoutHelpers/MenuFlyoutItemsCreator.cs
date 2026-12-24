@@ -287,17 +287,17 @@ internal static class MenuFlyoutItemsCreator
         string tagCategory, string tag, ActionHandler actionHandler,
         ComicModel? comic = null)
     {
-        Dictionary<string, TagLinkModel.LinkModel> linkMap = [];
+        Dictionary<string, LinksModel.LinkModel> linkMap = [];
         Dictionary<string, string>? comicVariables = comic is null ? null : CreateComicVariables(comic);
         Dictionary<string, string> variables = CreateTagVariables(tagCategory, tag, comicVariables);
 
         TagCategoryInfoModel? tagCategoryInfo = await TagCategoryInfoModel.Get(tagCategory);
         if (tagCategoryInfo is not null)
         {
-            var linkModel = TagLinkModel.Parse(tagCategoryInfo.GetExt(TagCategoryInfoExt.LINKS));
-            foreach (TagLinkModel.LinkModel item in linkModel.Links)
+            var linkModel = LinksModel.Parse(tagCategoryInfo.GetExt(TagCategoryInfoExt.LINKS));
+            foreach (LinksModel.LinkModel item in linkModel.Links)
             {
-                TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(variables);
+                LinksModel.LinkModel? evaluated = item.GetEvaluatedLink(variables);
                 if (evaluated is not null)
                 {
                     linkMap[evaluated.Name] = evaluated;
@@ -308,10 +308,10 @@ internal static class MenuFlyoutItemsCreator
         TagInfoModel? tagInfo = await TagInfoModel.Get(tagCategory, tag);
         if (tagInfo is not null)
         {
-            var linkModel = TagLinkModel.Parse(tagInfo.GetExt(TagInfoExt.LINKS));
-            foreach (TagLinkModel.LinkModel item in linkModel.Links)
+            var linkModel = LinksModel.Parse(tagInfo.GetExt(TagInfoExt.LINKS));
+            foreach (LinksModel.LinkModel item in linkModel.Links)
             {
-                TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(variables);
+                LinksModel.LinkModel? evaluated = item.GetEvaluatedLink(variables);
                 if (evaluated is not null)
                 {
                     linkMap[evaluated.Name] = evaluated;
@@ -319,9 +319,9 @@ internal static class MenuFlyoutItemsCreator
             }
         }
 
-        List<TagLinkModel.LinkModel> links = [.. linkMap.Values];
+        List<LinksModel.LinkModel> links = [.. linkMap.Values];
         links.Sort((a, b) => a.Name.CompareTo(b.Name));
-        return CreateLinkMenuItems(actionHandler, links);
+        return CreateLinkMenuItems(actionHandler, links, variables);
     }
 
     public static BaseMenuFlyoutItemModel CreateSelectMenuItem(ActionHandler actionHandler)
@@ -577,21 +577,21 @@ internal static class MenuFlyoutItemsCreator
 
     private static async Task<List<BaseMenuFlyoutItemModel>> CreateComicLinkMenuItems(ComicModel comic, ActionHandler actionHandler)
     {
-        Dictionary<string, TagLinkModel.LinkModel> linkMap = [];
+        Dictionary<string, LinksModel.LinkModel> linkMap = [];
         Dictionary<string, string> comicVariables = CreateComicVariables(comic);
 
         foreach (KeyValuePair<string, ComicTagCategory> tagItem in comic.Tags)
         {
             string tagCategory = tagItem.Key;
             TagCategoryInfoModel? tagCategoryInfo = await TagCategoryInfoModel.Get(tagCategory);
-            List<TagLinkModel.LinkModel> tagCategoryLinks = tagCategoryInfo is null ? [] :
-                TagLinkModel.Parse(tagCategoryInfo.GetExt(TagCategoryInfoExt.LINKS)).Links;
+            List<LinksModel.LinkModel> tagCategoryLinks = tagCategoryInfo is null ? [] :
+                LinksModel.Parse(tagCategoryInfo.GetExt(TagCategoryInfoExt.LINKS)).Links;
             foreach (string tag in tagItem.Value.Tags)
             {
                 Dictionary<string, string> tagVariables = CreateTagVariables(tagCategory, tag, comicVariables);
-                foreach (TagLinkModel.LinkModel item in tagCategoryLinks)
+                foreach (LinksModel.LinkModel item in tagCategoryLinks)
                 {
-                    TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(tagVariables);
+                    LinksModel.LinkModel? evaluated = item.GetEvaluatedLink(tagVariables);
                     if (evaluated is not null)
                     {
                         evaluated.Name = $"{evaluated.Name} ({tag})";
@@ -602,10 +602,10 @@ internal static class MenuFlyoutItemsCreator
                 TagInfoModel? tagInfo = await TagInfoModel.Get(tagCategory, tag);
                 if (tagInfo is not null)
                 {
-                    var linkModel = TagLinkModel.Parse(tagInfo.GetExt(TagInfoExt.LINKS));
-                    foreach (TagLinkModel.LinkModel item in linkModel.Links)
+                    var linkModel = LinksModel.Parse(tagInfo.GetExt(TagInfoExt.LINKS));
+                    foreach (LinksModel.LinkModel item in linkModel.Links)
                     {
-                        TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(tagVariables);
+                        LinksModel.LinkModel? evaluated = item.GetEvaluatedLink(tagVariables);
                         if (evaluated is not null)
                         {
                             evaluated.Name = $"{evaluated.Name} ({tag})";
@@ -618,10 +618,10 @@ internal static class MenuFlyoutItemsCreator
 
         {
             string? linkJson = comic.GetExt(ComicExt.LINKS);
-            var linkModel = TagLinkModel.Parse(linkJson);
-            foreach (TagLinkModel.LinkModel item in linkModel.Links)
+            var linkModel = LinksModel.Parse(linkJson);
+            foreach (LinksModel.LinkModel item in linkModel.Links)
             {
-                TagLinkModel.LinkModel? evaluated = item.GetEvaluatedLink(comicVariables);
+                LinksModel.LinkModel? evaluated = item.GetEvaluatedLink(comicVariables);
                 if (evaluated is not null)
                 {
                     linkMap[evaluated.Name] = evaluated;
@@ -629,17 +629,32 @@ internal static class MenuFlyoutItemsCreator
             }
         }
 
-        List<TagLinkModel.LinkModel> links = [.. linkMap.Values];
+        List<LinksModel.LinkModel> links = [.. linkMap.Values];
         links.Sort((a, b) => a.Name.CompareTo(b.Name));
-        return CreateLinkMenuItems(actionHandler, links);
+        return CreateLinkMenuItems(actionHandler, links, comicVariables);
     }
 
-    private static List<BaseMenuFlyoutItemModel> CreateLinkMenuItems(ActionHandler actionHandler, List<TagLinkModel.LinkModel> links)
+    private static List<BaseMenuFlyoutItemModel> CreateLinkMenuItems(ActionHandler actionHandler, List<LinksModel.LinkModel> links, IReadOnlyDictionary<string, string> variables)
     {
         List<BaseMenuFlyoutItemModel> items = [];
-        if (links.Count > 0)
+        List<LinksModel.LinkModel> allLinks = [.. links];
+        foreach (LinksModel.LinkModel defaultLink in AppSettingsModel.DefaultLinks.Links)
         {
-            foreach (TagLinkModel.LinkModel link in links)
+            if (string.IsNullOrEmpty(defaultLink.Name) || string.IsNullOrEmpty(defaultLink.Link))
+            {
+                continue;
+            }
+
+            LinksModel.LinkModel? evaluated = defaultLink.GetEvaluatedLink(variables);
+            if (evaluated is not null)
+            {
+                allLinks.Add(evaluated);
+            }
+        }
+
+        if (allLinks.Count > 0)
+        {
+            foreach (LinksModel.LinkModel link in allLinks)
             {
                 items.Add(new SimpleMenuFlyoutItemModel()
                 {

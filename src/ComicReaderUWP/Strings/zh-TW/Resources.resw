@@ -327,6 +327,9 @@
   <data name="Default" xml:space="preserve">
     <value>預設</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>預設連結</value>
+  </data>
   <data name="DefaultReleaseDateFormat" xml:space="preserve">
     <value>預設發行日期格式</value>
   </data>
