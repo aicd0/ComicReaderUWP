@@ -636,8 +636,7 @@ internal static class MenuFlyoutItemsCreator
 
     private static List<BaseMenuFlyoutItemModel> CreateLinkMenuItems(ActionHandler actionHandler, List<LinksModel.LinkModel> links, IReadOnlyDictionary<string, string> variables)
     {
-        List<BaseMenuFlyoutItemModel> items = [];
-        List<LinksModel.LinkModel> allLinks = [.. links];
+        List<LinksModel.LinkModel> defaultLinks = [];
         foreach (LinksModel.LinkModel defaultLink in AppSettingsModel.DefaultLinks.Links)
         {
             if (string.IsNullOrEmpty(defaultLink.Name) || string.IsNullOrEmpty(defaultLink.Link))
@@ -648,9 +647,14 @@ internal static class MenuFlyoutItemsCreator
             LinksModel.LinkModel? evaluated = defaultLink.GetEvaluatedLink(variables);
             if (evaluated is not null)
             {
-                allLinks.Add(evaluated);
+                defaultLinks.Add(evaluated);
             }
         }
+
+        defaultLinks.Sort((a, b) => a.Name.CompareTo(b.Name));
+        List<LinksModel.LinkModel> allLinks = [.. links, .. defaultLinks];
+
+        List<BaseMenuFlyoutItemModel> items = [];
 
         if (allLinks.Count > 0)
         {
