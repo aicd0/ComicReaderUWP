@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -6,11 +6,11 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-using ComicReaderUWP.Common.Expression;
 using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Core.Common.Threading;
 using ComicReaderUWP.Core.Database.SqlHelpers;
+using ComicReaderUWP.Core.Expressions.Common;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Tables;
 
@@ -88,7 +88,7 @@ internal class ComicSearchEngine
 
     private ICondition? ParseExpression(string expression)
     {
-        Common.Expression.Filter.ExpressionToken token;
+        Core.Expressions.Filter.ExpressionToken token;
         try
         {
             token = ExpressionParser.ParseFilter(expression);
@@ -102,7 +102,7 @@ internal class ComicSearchEngine
         ICondition condition;
         try
         {
-            condition = Common.Expression.Filter.Sql.SQLGenerator.CreateQuery(token, new ComicFilterSQLProvider());
+            condition = Core.Expressions.Filter.Sql.SQLGenerator.CreateQuery(token, new ComicFilterSQLProvider());
         }
         catch (Exception ex)
         {
@@ -115,7 +115,7 @@ internal class ComicSearchEngine
 
     private ICondition? ParseSearchExpresssion(string expression, bool includeHidden, out List<string> remainingKeywords)
     {
-        List<Common.Expression.Search.ExpressionToken> tokens;
+        List<Core.Expressions.Search.ExpressionToken> tokens;
         try
         {
             tokens = ExpressionParser.ParseSearch(expression);
@@ -130,7 +130,7 @@ internal class ComicSearchEngine
         ICondition condition;
         try
         {
-            condition = Common.Expression.Search.Sql.SQLGenerator.CreateQuery(tokens, includeHidden, new ComicSearchSQLProvider(new ComicFilterSQLProvider()), out remainingKeywords);
+            condition = Core.Expressions.Search.Sql.SQLGenerator.CreateQuery(tokens, includeHidden, new ComicSearchSQLProvider(new ComicFilterSQLProvider()), out remainingKeywords);
         }
         catch (Exception ex)
         {

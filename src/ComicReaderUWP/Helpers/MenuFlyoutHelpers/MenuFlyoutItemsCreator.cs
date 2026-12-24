@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 using ComicReaderUWP.Common.Actions;
 using ComicReaderUWP.Common.Actions.Components;
 using ComicReaderUWP.Common.Actions.Providers;
-using ComicReaderUWP.Common.Expression;
 using ComicReaderUWP.Common.Localization;
 using ComicReaderUWP.Common.Misc;
 using ComicReaderUWP.Common.Plugins;
@@ -19,6 +18,7 @@ using ComicReaderUWP.Common.Storage;
 using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.ErrorHandling;
 using ComicReaderUWP.Core.Common.Utils;
+using ComicReaderUWP.Core.Expressions.Common;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Models.Favorite;
 using ComicReaderUWP.Data.Models.Misc;

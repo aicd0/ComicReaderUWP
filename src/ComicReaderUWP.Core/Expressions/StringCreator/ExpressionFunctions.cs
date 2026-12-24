@@ -1,9 +1,6 @@
 // Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
-using System;
-using System.Collections.Generic;
-
 namespace ComicReaderUWP.Core.Expressions.StringCreator;
 
 public static class ExpressionFunctions

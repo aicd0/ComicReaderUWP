@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -8,12 +8,12 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-using ComicReaderUWP.Common.Expression;
 using ComicReaderUWP.Common.Misc;
 using ComicReaderUWP.Common.Utils;
 using ComicReaderUWP.Core.Common.AppEnvironment;
 using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Core.Database.SqlHelpers;
+using ComicReaderUWP.Core.Expressions.Common;
 using ComicReaderUWP.Data.Database;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Tables;
@@ -349,7 +349,7 @@ internal partial class PluginContext : IPluginContext
 
     private static ICondition? ParseFilterExpression(string expression)
     {
-        Common.Expression.Filter.ExpressionToken token;
+        Core.Expressions.Filter.ExpressionToken token;
         try
         {
             token = ExpressionParser.ParseFilter(expression);
@@ -363,7 +363,7 @@ internal partial class PluginContext : IPluginContext
         ICondition condition;
         try
         {
-            condition = Common.Expression.Filter.Sql.SQLGenerator.CreateQuery(token, new ComicFilterSQLProvider());
+            condition = Core.Expressions.Filter.Sql.SQLGenerator.CreateQuery(token, new ComicFilterSQLProvider());
         }
         catch (Exception ex)
         {
