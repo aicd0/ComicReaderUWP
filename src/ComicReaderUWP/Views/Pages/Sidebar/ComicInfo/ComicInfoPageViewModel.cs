@@ -27,6 +27,7 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private ActionHandler _actionHandler = ActionHandler.Dummy;
+    private readonly List<(ComicModel Model, string Title)> _targetSnapshots = [];
     private ComicModel? _rootComic;
     private ComicModel? _selectedComic;
     private IReadOnlyList<string> _imageDescriptions = [];
@@ -39,6 +40,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _isEmpty;
         set
         {
+            if (_isEmpty == value)
+            {
+                return;
+            }
+
             _isEmpty = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsEmpty)));
         }
@@ -50,6 +56,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _isTargetSelectorVisible;
         private set
         {
+            if (_isTargetSelectorVisible == value)
+            {
+                return;
+            }
+
             _isTargetSelectorVisible = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsTargetSelectorVisible)));
         }
@@ -61,6 +72,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _selectedTargetIndex;
         private set
         {
+            if (_selectedTargetIndex == value)
+            {
+                return;
+            }
+
             _selectedTargetIndex = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedTargetIndex)));
         }
@@ -72,6 +88,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _isComic;
         private set
         {
+            if (_isComic == value)
+            {
+                return;
+            }
+
             _isComic = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsComic)));
         }
@@ -142,6 +163,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _rating;
         set
         {
+            if (_rating == value)
+            {
+                return;
+            }
+
             _rating = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Rating)));
         }
@@ -169,6 +195,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _coverImageUri;
         private set
         {
+            if (_coverImageUri == value)
+            {
+                return;
+            }
+
             _coverImageUri = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CoverImageUri)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCoverImageVisible)));
@@ -181,6 +212,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         get => _hasAnyTags;
         set
         {
+            if (_hasAnyTags == value)
+            {
+                return;
+            }
+
             _hasAnyTags = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasAnyTags)));
         }
@@ -213,7 +249,7 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
 
         _rootComic = comic;
         _containingCollections = [];
-        RebuildTargets();
+        SyncTargets();
         RefreshTargets();
     }
 
@@ -231,7 +267,12 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
             return;
         }
 
-        RebuildTargets();
+        SyncTargets();
+
+        if (_selectedComic is { } selected && updatedIds.Contains(selected.Id))
+        {
+            LoadComicInfo();
+        }
     }
 
     public void RefreshTargets()
@@ -246,7 +287,11 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         {
             IReadOnlySet<long> collectionIds = await CollectionModel.GetCollectionIdsContainingAll((List<long>)[root.Id]);
             List<ComicModel> collections = await ComicModel.BatchFromId(collectionIds);
-            collections.Sort(CompareByTitle);
+            collections.Sort((a, b) =>
+            {
+                int result = string.Compare(a.Title, b.Title, ignoreCase: true);
+                return result != 0 ? result : a.Id.CompareTo(b.Id);
+            });
             await MainThreadUtils.RunInMainThread(() =>
             {
                 if (_rootComic != root)
@@ -255,7 +300,7 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
                 }
 
                 _containingCollections = collections;
-                RebuildTargets();
+                SyncTargets();
             });
         });
     }
@@ -267,7 +312,7 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
             return;
         }
 
-        SelectTarget(Targets[index]);
+        SetSelectedTarget(Targets[index]);
     }
 
     public bool AddNewTags(string command)
@@ -368,25 +413,62 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         LoadComicInfo();
     }
 
-    private void RebuildTargets()
+    private void SyncTargets()
     {
-        ComicModel? selected = _selectedComic;
-        Targets.Clear();
+        List<ComicModel> desiredTargets = [];
         if (_rootComic is { } root)
         {
-            Targets.Add(root);
-            foreach (ComicModel collection in _containingCollections)
+            desiredTargets.Add(root);
+            desiredTargets.AddRange(_containingCollections);
+        }
+
+        if (TargetsMatch(desiredTargets))
+        {
+            return;
+        }
+
+        ComicModel? selected = _selectedComic;
+        if (selected is null || !desiredTargets.Contains(selected))
+        {
+            selected = desiredTargets.Count > 0 ? desiredTargets[0] : null;
+        }
+
+        _targetSnapshots.Clear();
+        Targets.Clear();
+        foreach (ComicModel target in desiredTargets)
+        {
+            Targets.Add(target);
+            _targetSnapshots.Add((target, target.Title));
+        }
+
+        IsTargetSelectorVisible = Targets.Count > 1;
+
+        // Target items were replaced, so the selector binding must be reapplied even if the selection is unchanged.
+        SelectedTargetIndex = -1;
+        SetSelectedTarget(selected);
+    }
+
+    private bool TargetsMatch(List<ComicModel> desiredTargets)
+    {
+        if (desiredTargets.Count != _targetSnapshots.Count)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < desiredTargets.Count; i++)
+        {
+            ComicModel target = desiredTargets[i];
+            (ComicModel model, string title) = _targetSnapshots[i];
+            if (target != model || target.Title != title)
             {
-                Targets.Add(collection);
+                return false;
             }
         }
 
-        SelectedTargetIndex = -1;
-        SelectTarget(selected);
-        IsTargetSelectorVisible = Targets.Count > 1;
+        return true;
     }
 
-    private void SelectTarget(ComicModel? target)
+    private void SetSelectedTarget(ComicModel? target)
     {
         int index = target is null ? -1 : Targets.IndexOf(target);
         if (index < 0)
@@ -400,9 +482,13 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
             return;
         }
 
+        bool selectionChanged = _selectedComic != target;
         _selectedComic = target;
         SelectedTargetIndex = index;
-        LoadComicInfo();
+        if (selectionChanged)
+        {
+            LoadComicInfo();
+        }
     }
 
     private void LoadComicInfo()
@@ -501,11 +587,5 @@ internal partial class ComicInfoPageViewModel : INotifyPropertyChanged
         {
             ImageDescriptions.Add(imageDescription);
         }
-    }
-
-    private static int CompareByTitle(ComicModel a, ComicModel b)
-    {
-        int result = string.Compare(a.Title, b.Title, ignoreCase: true);
-        return result != 0 ? result : a.Id.CompareTo(b.Id);
     }
 }
