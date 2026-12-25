@@ -73,6 +73,8 @@ public class StringResourceProvider
     public string Custom => GetResourceString("Custom");
     public string DebugModeWarning => GetResourceString("DebugModeWarning");
     public string Default => GetResourceString("Default");
+    public string DefaultLinks => GetResourceString("DefaultLinks");
+    public string DefaultReleaseDateFormat => GetResourceString("DefaultReleaseDateFormat");
     public string DefaultTags => GetResourceString("DefaultTags");
     public string Delete => GetResourceString("Delete");
     public string DeleteFilesPrompt => GetResourceString("DeleteFilesPrompt");
@@ -200,6 +202,7 @@ public class StringResourceProvider
     public string OpenPreviousComic => GetResourceString("OpenPreviousComic");
     public string OpenSidebar => GetResourceString("OpenSidebar");
     public string OpenUserDataFolder => GetResourceString("OpenUserDataFolder");
+    public string OpenWith => GetResourceString("OpenWith");
     public string OverwriteExistingEntries => GetResourceString("OverwriteExistingEntries");
     public string PageCount => GetResourceString("PageCount");
     public string PageN => GetResourceString("PageN");

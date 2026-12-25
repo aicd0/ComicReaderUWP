@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>字串函式</title>
+<style>
+body { margin: 24px auto; max-width: 900px; padding: 0 24px; font-family: "Segoe UI", sans-serif; line-height: 1.5; color: #1a1a1a; background: #ffffff; }
+h1 { font-size: 1.6em; }
+table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+td.term { width: 1%; white-space: nowrap; font-family: Consolas, monospace; }
+td.desc { white-space: normal; }
+td.header { font-weight: 600; text-align: left; border-bottom: 1px solid #d0d0d0; }
+p { margin: 8px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>字串函式</h1>
+<table>
+<tr><td class="header">函式</td><td class="header">說明</td><td class="header">範例</td></tr>
+<tr><td class="term" id="esc">$esc(text)</td><td class="desc">為在 URL 中使用而對文字進行百分比編碼（UTF-8）。</td><td class="desc">"a b/c" -&gt; "a%20b%2Fc"<br>https://example.com/tags/$esc({tag_category})/?q=$esc({tag})</td></tr>
+<tr><td class="term" id="replace">$replace(source,old,new)</td><td class="desc">將 source 中所有出現的 old 替換為 new。比對區分大小寫。new 為空時移除 old；old 為空時 source 保持不變。</td><td class="desc">https://example.com/?q=$replace($esc({tag}),%20,+)<br>$replace(a\,b,a,c) -&gt; c,b</td></tr>
+</table>
+</body>
+</html>

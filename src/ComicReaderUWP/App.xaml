@@ -110,6 +110,7 @@
                     <x:Double x:Key="ComicItemLargeDesiredHeight">340</x:Double>
                     <x:Double x:Key="ComicItemMediumDesiredWidth">320</x:Double>
                     <x:Double x:Key="ComicItemMediumDesiredHeight">144</x:Double>
+                    <x:Double x:Key="NavigationBarIconFontSize">14</x:Double>
 
                     <Style TargetType="main:TitleBar">
                         <Setter Property="ButtonBackground" Value="Transparent" />

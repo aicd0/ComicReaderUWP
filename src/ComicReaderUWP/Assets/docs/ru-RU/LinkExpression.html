@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Выражения ссылок</title>
+<style>
+body { margin: 24px auto; max-width: 900px; padding: 0 24px; font-family: "Segoe UI", sans-serif; line-height: 1.5; color: #1a1a1a; background: #ffffff; }
+h1 { font-size: 1.6em; }
+h2 { margin-top: 1.8em; padding-bottom: 4px; font-size: 1.2em; border-bottom: 1px solid #d0d0d0; }
+table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+td.term { width: 1%; white-space: nowrap; font-family: Consolas, monospace; }
+td.desc { white-space: normal; }
+td.header { font-weight: 600; text-align: left; border-bottom: 1px solid #d0d0d0; }
+p { margin: 8px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Выражения ссылок</h1>
+<p>URL-адреса ссылок могут содержать выражения, которые вставляют значения и преобразуют текст.</p>
+
+<h2>Переменные</h2>
+<table>
+<tr><td class="header">Переменная</td><td class="header">Описание</td><td class="header">Область</td><td class="header">Пример</td></tr>
+<tr><td class="term">{tag}</td><td class="desc">Имя тега.</td><td class="desc">Тег</td><td class="desc">https://example.com/?q=$esc({tag})</td></tr>
+<tr><td class="term">{tag_category}</td><td class="desc">Имя категории тега.</td><td class="desc">Тег</td><td class="desc">https://example.com/tags/$esc({tag_category})/</td></tr>
+<tr><td class="term">{title}</td><td class="desc">Название комикса.</td><td class="desc">Комикс</td><td class="desc">https://example.com/?q=$esc({title})</td></tr>
+<tr><td class="term">{title1}</td><td class="desc">Название комикса 1.</td><td class="desc">Комикс</td><td class="desc">https://example.com/?q=$esc({title1})</td></tr>
+<tr><td class="term">{title2}</td><td class="desc">Название комикса 2.</td><td class="desc">Комикс</td><td class="desc">https://example.com/?q=$esc({title2})</td></tr>
+</table>
+
+<h2>Функции</h2>
+<p>См. <a href="StringFunctions.html">Строковые функции</a>.</p>
+
+<h2>Правила синтаксиса</h2>
+<p>См. <a href="StringExpressionSyntax.html">Синтаксис строковых выражений</a>.</p>
+</body>
+</html>

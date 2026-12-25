@@ -586,6 +586,17 @@ internal sealed partial class ReaderPage : BasePage
         });
     }
 
+    private void Zooming_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement fe)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ShowMenuFlyoutAtTop(fe, CreateZoomingMenuItems());
+    }
+
     private void Zooming_PointerWheelChanged(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
     {
         PointerPoint pt = e.GetCurrentPoint(null);
@@ -609,6 +620,17 @@ internal sealed partial class ReaderPage : BasePage
         }
 
         MainReaderView.Zooming += delta * _zoomingStep * 0.01F;
+    }
+
+    private void PageIndicator_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement fe)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ShowMenuFlyoutAtTop(fe, CreatePageIndicatorMenuItems());
     }
 
     private void PageIndicator_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
@@ -657,6 +679,84 @@ internal sealed partial class ReaderPage : BasePage
         {
             UpdatePinRelatedUI();
         }
+    }
+
+    private List<BaseMenuFlyoutItemModel> CreateZoomingMenuItems()
+    {
+        int currentZooming = (int)Math.Round(MainReaderView.Zooming * 100F);
+        int[] zoomPresets = [50, 75, 100, 150, 200, 300, 400];
+        List<BaseMenuFlyoutItemModel> items = [];
+        foreach (int zoomPreset in zoomPresets)
+        {
+            items.Add(new ToggleMenuFlyoutItemModel()
+            {
+                Text = $"{zoomPreset}%",
+                IsChecked = zoomPreset == currentZooming,
+                Click = () =>
+                {
+                    MainReaderView.Zooming = zoomPreset / 100F;
+                },
+            });
+        }
+
+        return items;
+    }
+
+    private List<BaseMenuFlyoutItemModel> CreatePageIndicatorMenuItems()
+    {
+        ReaderView reader = MainReaderView;
+        int frameCount = reader.FrameCount;
+        int pageCount = reader.PageCount;
+        int currentFrameIndex = reader.CurrentFrameIndex;
+        if (frameCount <= 0 || pageCount <= 0 || currentFrameIndex < 0 || currentFrameIndex >= frameCount)
+        {
+            return [];
+        }
+
+        SortedSet<int> frameIndices = [];
+
+        void AddFrameIndex(int frameIndex)
+        {
+            if (frameIndex < 0 || frameIndex >= frameCount)
+            {
+                return;
+            }
+
+            frameIndices.Add(frameIndex);
+        }
+
+        AddFrameIndex(0);
+        AddFrameIndex(reader.GetFrameIndexByPage(pageCount));
+
+        for (int distance = 0; distance <= 2 || frameIndices.Count < 7; distance++)
+        {
+            int frameIndexBefore = currentFrameIndex - distance;
+            int frameIndexAfter = currentFrameIndex + distance;
+            if (frameIndexBefore < 0 && frameIndexAfter >= frameCount)
+            {
+                break;
+            }
+
+            AddFrameIndex(frameIndexBefore);
+            AddFrameIndex(frameIndexAfter);
+        }
+
+        List<BaseMenuFlyoutItemModel> items = [];
+        foreach (int frameIndex in frameIndices)
+        {
+            double page = reader.GetFramePage(frameIndex);
+            items.Add(new ToggleMenuFlyoutItemModel()
+            {
+                Text = $"{page:0.#}",
+                IsChecked = frameIndex == currentFrameIndex,
+                Click = () =>
+                {
+                    reader.SetFrameIndex(frameIndex);
+                },
+            });
+        }
+
+        return items;
     }
 
     #endregion
@@ -1087,21 +1187,7 @@ internal sealed partial class ReaderPage : BasePage
         }
 
         List<BaseMenuFlyoutItemModel> menuItems = CreatePlaybackMoreMenuItems();
-        if (menuItems.Count == 0)
-        {
-            return;
-        }
-
-        MenuFlyout flyout = new()
-        {
-            Placement = FlyoutPlacementMode.Top,
-        };
-        foreach (BaseMenuFlyoutItemModel item in menuItems)
-        {
-            flyout.Items.Add(item.CreateMenuFlyoutItem());
-        }
-
-        flyout.ShowAt(fe);
+        ShowMenuFlyoutAtTop(fe, menuItems);
     }
 
     private List<BaseMenuFlyoutItemModel> CreatePlaybackMoreMenuItems()
@@ -1314,6 +1400,25 @@ internal sealed partial class ReaderPage : BasePage
     private IMainPageAbilityForTab GetMainPageAbility()
     {
         return GetAbility<IMainPageAbilityForTab>()!;
+    }
+
+    private static void ShowMenuFlyoutAtTop(FrameworkElement anchor, IReadOnlyList<BaseMenuFlyoutItemModel> menuItems)
+    {
+        if (menuItems.Count == 0)
+        {
+            return;
+        }
+
+        MenuFlyout flyout = new()
+        {
+            Placement = FlyoutPlacementMode.Top,
+        };
+        foreach (BaseMenuFlyoutItemModel item in menuItems)
+        {
+            flyout.Items.Add(item.CreateMenuFlyoutItem());
+        }
+
+        flyout.ShowAt(anchor);
     }
 
     private static long GetTick()

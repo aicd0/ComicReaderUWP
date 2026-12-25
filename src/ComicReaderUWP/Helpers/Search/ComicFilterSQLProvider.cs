@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -6,9 +6,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-using ComicReaderUWP.Common.Expression;
-using ComicReaderUWP.Common.Expression.Filter.Sql;
 using ComicReaderUWP.Core.Database.SqlHelpers;
+using ComicReaderUWP.Core.Expressions.Common;
+using ComicReaderUWP.Core.Expressions.Filter.Sql;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Tables;
 

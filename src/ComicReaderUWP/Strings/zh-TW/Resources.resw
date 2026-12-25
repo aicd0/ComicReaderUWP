@@ -327,6 +327,12 @@
   <data name="Default" xml:space="preserve">
     <value>預設</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>預設連結</value>
+  </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>預設發行日期格式</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>預設標籤</value>
   </data>
@@ -768,6 +774,9 @@
   </data>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>開啟用戶資料資料夾</value>
+  </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>開啟方式</value>
   </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>此操作將覆蓋現有條目。</value>

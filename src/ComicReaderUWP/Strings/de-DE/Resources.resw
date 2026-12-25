@@ -327,6 +327,12 @@
   <data name="Default" xml:space="preserve">
     <value>Standard</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>Standardlinks</value>
+  </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>Standardformat für das Veröffentlichungsdatum</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>Standard-Tags</value>
   </data>
@@ -770,6 +776,9 @@ Mit einem Klick auf „Fortfahren“ bestätigen Sie, dass Sie die Risiken verst
   </data>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>Benutzerdatenordner öffnen</value>
+  </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>Öffnen mit</value>
   </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>Dieser Vorgang überschreibt vorhandene Einträge.</value>

@@ -327,6 +327,12 @@
   <data name="Default" xml:space="preserve">
     <value>Default</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>Default links</value>
+  </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>Default release date format</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>Default tags</value>
   </data>
@@ -770,6 +776,9 @@ By clicking "Proceed", you confirm that you understand the risks and want to con
   </data>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>Open user data folder</value>
+  </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>Open with</value>
   </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>This operation will overwrite existing entries.</value>

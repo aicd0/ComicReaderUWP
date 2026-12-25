@@ -327,6 +327,12 @@
   <data name="Default" xml:space="preserve">
     <value>デフォルト</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>既定のリンク</value>
+  </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>発売日のデフォルト形式</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>デフォルトタグ</value>
   </data>
@@ -770,6 +776,9 @@ $files</value>
   </data>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>ユーザーデータフォルダを開く</value>
+  </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>プログラムから開く</value>
   </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>この操作により既存のエントリが上書きされます。</value>

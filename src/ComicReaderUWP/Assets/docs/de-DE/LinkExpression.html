@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Link-Ausdrücke</title>
+<style>
+body { margin: 24px auto; max-width: 900px; padding: 0 24px; font-family: "Segoe UI", sans-serif; line-height: 1.5; color: #1a1a1a; background: #ffffff; }
+h1 { font-size: 1.6em; }
+h2 { margin-top: 1.8em; padding-bottom: 4px; font-size: 1.2em; border-bottom: 1px solid #d0d0d0; }
+table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+td.term { width: 1%; white-space: nowrap; font-family: Consolas, monospace; }
+td.desc { white-space: normal; }
+td.header { font-weight: 600; text-align: left; border-bottom: 1px solid #d0d0d0; }
+p { margin: 8px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Link-Ausdrücke</h1>
+<p>Link-URLs können Ausdrücke enthalten, die Werte einfügen und Text umwandeln.</p>
+
+<h2>Variablen</h2>
+<table>
+<tr><td class="header">Variable</td><td class="header">Beschreibung</td><td class="header">Bereich</td><td class="header">Beispiel</td></tr>
+<tr><td class="term">{tag}</td><td class="desc">Tag-Name.</td><td class="desc">Tag</td><td class="desc">https://example.com/?q=$esc({tag})</td></tr>
+<tr><td class="term">{tag_category}</td><td class="desc">Name der Tag-Kategorie.</td><td class="desc">Tag</td><td class="desc">https://example.com/tags/$esc({tag_category})/</td></tr>
+<tr><td class="term">{title}</td><td class="desc">Comic-Titel.</td><td class="desc">Comic</td><td class="desc">https://example.com/?q=$esc({title})</td></tr>
+<tr><td class="term">{title1}</td><td class="desc">Comic-Titel 1.</td><td class="desc">Comic</td><td class="desc">https://example.com/?q=$esc({title1})</td></tr>
+<tr><td class="term">{title2}</td><td class="desc">Comic-Titel 2.</td><td class="desc">Comic</td><td class="desc">https://example.com/?q=$esc({title2})</td></tr>
+</table>
+
+<h2>Funktionen</h2>
+<p>Siehe <a href="StringFunctions.html">Textfunktionen</a>.</p>
+
+<h2>Syntaxregeln</h2>
+<p>Siehe <a href="StringExpressionSyntax.html">Syntax von Zeichenfolgenausdrücken</a>.</p>
+</body>
+</html>

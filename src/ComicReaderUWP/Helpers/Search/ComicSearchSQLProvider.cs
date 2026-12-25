@@ -1,16 +1,16 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
-using ComicReaderUWP.Common.Expression;
-using ComicReaderUWP.Common.Expression.Search.Sql;
 using ComicReaderUWP.Core.Database.SqlHelpers;
+using ComicReaderUWP.Core.Expressions.Common;
+using ComicReaderUWP.Core.Expressions.Search.Sql;
 using ComicReaderUWP.Data.Tables;
 
 namespace ComicReaderUWP.Helpers.Search;
 
-internal class ComicSearchSQLProvider(Common.Expression.Filter.Sql.ISQLCommandProvider expProvider) : ISQLCommandProvider
+internal class ComicSearchSQLProvider(Core.Expressions.Filter.Sql.ISQLCommandProvider expProvider) : ISQLCommandProvider
 {
-    private readonly Common.Expression.Filter.Sql.ISQLCommandProvider _expProvider = expProvider;
+    private readonly Core.Expressions.Filter.Sql.ISQLCommandProvider _expProvider = expProvider;
 
     public bool IsHiddenFilter(string key)
     {
@@ -28,7 +28,7 @@ internal class ComicSearchSQLProvider(Common.Expression.Filter.Sql.ISQLCommandPr
         {
             case ComicSQLProviderUtils.VAR_EXP:
                 {
-                    Common.Expression.Filter.ExpressionToken token;
+                    Core.Expressions.Filter.ExpressionToken token;
                     try
                     {
                         token = ExpressionParser.ParseFilter(value);
@@ -41,7 +41,7 @@ internal class ComicSearchSQLProvider(Common.Expression.Filter.Sql.ISQLCommandPr
                     ICondition condition;
                     try
                     {
-                        condition = Common.Expression.Filter.Sql.SQLGenerator.CreateQuery(token, _expProvider);
+                        condition = Core.Expressions.Filter.Sql.SQLGenerator.CreateQuery(token, _expProvider);
                     }
                     catch (ExpressionException)
                     {

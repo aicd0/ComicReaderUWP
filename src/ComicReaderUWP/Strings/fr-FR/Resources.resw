@@ -327,6 +327,12 @@
   <data name="Default" xml:space="preserve">
     <value>Défaut</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>Liens par défaut</value>
+  </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>Format de date de sortie par défaut</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>Balises par défaut</value>
   </data>
@@ -770,6 +776,9 @@ En cliquant sur « Continuer », vous confirmez que vous comprenez les risques e
   </data>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>Ouvrir le dossier de données utilisateur</value>
+  </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>Ouvrir avec</value>
   </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>Cette opération écrasera les entrées existantes.</value>

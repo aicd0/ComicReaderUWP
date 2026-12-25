@@ -327,6 +327,12 @@
   <data name="Default" xml:space="preserve">
     <value>默认</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>默认链接</value>
+  </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>默认发行日期格式</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>默认标签</value>
   </data>
@@ -770,6 +776,9 @@ $files</value>
   </data>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>打开用户数据文件夹</value>
+  </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>打开方式</value>
   </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>此操作将覆盖现有条目。</value>

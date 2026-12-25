@@ -222,6 +222,14 @@ internal partial class ReaderView : UserControl
         return -1;
     }
 
+    public double GetFramePage(int frameIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(frameIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(frameIndex, _frameItemsSource.Count);
+
+        return _frameItemsSource[frameIndex].Page;
+    }
+
     public void SetIsVertical(bool isVertical)
     {
         if (isVertical == _isVertical)

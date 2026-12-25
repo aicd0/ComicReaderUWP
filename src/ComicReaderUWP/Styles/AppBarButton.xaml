@@ -630,7 +630,7 @@
         <Setter Property="Height" Value="36" />
         <Setter Property="Margin" Value="4" />
         <Setter Property="LabelPosition" Value="Collapsed" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="{ThemeResource NavigationBarIconFontSize}" />
         <Setter Property="CornerRadius" Value="4" />
         <!--  AppBarButtonRevealStyle  -->
         <Setter Property="Background" Value="{ThemeResource AppBarButtonRevealBackground}" />

@@ -327,6 +327,12 @@
   <data name="Default" xml:space="preserve">
     <value>По умолчанию</value>
   </data>
+  <data name="DefaultLinks" xml:space="preserve">
+    <value>Ссылки по умолчанию</value>
+  </data>
+  <data name="DefaultReleaseDateFormat" xml:space="preserve">
+    <value>Формат даты выхода по умолчанию</value>
+  </data>
   <data name="DefaultTags" xml:space="preserve">
     <value>Теги по умолчанию</value>
   </data>
@@ -770,6 +776,9 @@ $files</value>
   </data>
   <data name="OpenUserDataFolder" xml:space="preserve">
     <value>Открыть папку с данными пользователя</value>
+  </data>
+  <data name="OpenWith" xml:space="preserve">
+    <value>Открыть с помощью</value>
   </data>
   <data name="OverwriteExistingEntries" xml:space="preserve">
     <value>Эта операция перезапишет существующие записи.</value>

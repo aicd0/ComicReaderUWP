@@ -21,7 +21,7 @@
     <ListView
         Grid.Row="6"
         Grid.Column="2"
-        ItemsSource="{x:Bind Links}"
+        ItemsSource="{x:Bind Items}"
         SelectionMode="None">
         <ListView.ItemContainerStyle>
             <Style TargetType="ListViewItem">

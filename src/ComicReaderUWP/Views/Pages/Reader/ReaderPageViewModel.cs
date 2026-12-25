@@ -517,6 +517,13 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
             },
         });
 
+        items.Add(new SubItemMenuFlyoutItemModel()
+        {
+            Text = StringResourceProvider.Instance.FileOperations,
+            Icon = new FontIconSource() { Glyph = "\uE91B" },
+            Items = CreateImageFileOperationsMenuItems(index, imagePath, imageSource),
+        });
+
         items.Add(new SimpleMenuFlyoutItemModel()
         {
             Text = StringResourceProvider.Instance.ShowInFileExplorer,
@@ -555,116 +562,6 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
                         }
                     });
                 },
-            });
-        }
-
-        {
-            List<BaseMenuFlyoutItemModel> fileOperationItems = [];
-
-            fileOperationItems.Add(new SimpleMenuFlyoutItemModel()
-            {
-                Text = StringResourceProvider.Instance.Copy,
-                Click = () =>
-                {
-                    CoroutineUtils.Run(async () =>
-                    {
-                        async Task<OperationResult> CopyImageFileAsync()
-                        {
-                            if (!string.IsNullOrEmpty(imagePath))
-                            {
-                                return await ClipboardUtils.SetFile(imagePath);
-                            }
-
-                            OperationResult<ImageMeta> metaResult = await ImageLoader.LoadImageMeta(imageSource, new());
-                            string? format = metaResult.IsSuccessful ? metaResult.Result.Format : null;
-                            string extension = format?.ToLowerInvariant() switch
-                            {
-                                "jpeg" or "jpg" => ".jpg",
-                                "png" => ".png",
-                                "bmp" => ".bmp",
-                                "gif" => ".gif",
-                                "tiff" => ".tiff",
-                                "heif" or "heic" => ".heic",
-                                "webp" => ".webp",
-                                _ => string.Empty,
-                            };
-
-                            using IImageConnection? connection = await imageSource.Open();
-                            if (connection is null)
-                            {
-                                return OperationResultExt.Failure(nameof(CreateImageContextMenuItems), "Failed to open image connection.");
-                            }
-
-                            using Stream? stream = await connection.OpenImageStream();
-                            if (stream is null)
-                            {
-                                return OperationResultExt.Failure(nameof(CreateImageContextMenuItems), "Failed to open image stream.");
-                            }
-
-                            return await ClipboardUtils.SetFile(stream, $"{index + 1}{extension}");
-                        }
-
-                        OperationResult err = await CopyImageFileAsync();
-                        err.ShowErrorMessage(_actionHandler);
-                    });
-                },
-            });
-
-            fileOperationItems.Add(new SimpleMenuFlyoutItemModel()
-            {
-                Text = StringResourceProvider.Instance.Delete,
-                IsEnabled = !string.IsNullOrEmpty(imagePath),
-                Click = () =>
-                {
-                    CoroutineUtils.Run(async () =>
-                    {
-                        string promptContent = StringResourceProvider.Instance.DeleteFilesPrompt
-                            .Replace("$files", imagePath);
-                        DialogOptions options = new DialogOptions.Builder()
-                            .SetTitle(StringResourceProvider.Instance.Warning)
-                            .SetContent(promptContent)
-                            .SetPrimaryButtonText(StringResourceProvider.Instance.Delete)
-                            .SetCloseButtonText(StringResourceProvider.Instance.Cancel)
-                            .Build();
-
-                        int windowId = -1;
-                        if (_actionHandler.TryGetComponent(out IMainWindowComponent? mainWindowCom))
-                        {
-                            windowId = mainWindowCom.WindowId;
-                        }
-
-                        DialogResult result = await DialogUtils.EnqueueDialogAsync(windowId, options);
-                        if (result != DialogResult.Primary)
-                        {
-                            return;
-                        }
-
-                        OperationResult err;
-                        try
-                        {
-                            File.Delete(imagePath);
-                            err = OperationResultExt.Success();
-                        }
-                        catch (Exception ex)
-                        {
-                            err = OperationResultExt.Failure(nameof(CreateImageContextMenuItems), ex);
-                        }
-
-                        err.ShowErrorMessage(_actionHandler);
-
-                        if (err.IsSuccessful)
-                        {
-                            Playback.Refresh();
-                        }
-                    });
-                },
-            });
-
-            items.Add(new SubItemMenuFlyoutItemModel()
-            {
-                Text = StringResourceProvider.Instance.FileOperations,
-                Icon = new FontIconSource() { Glyph = "\uE91B" },
-                Items = fileOperationItems,
             });
         }
 
@@ -893,6 +790,146 @@ internal partial class ReaderPageViewModel : INotifyPropertyChanged
     {
         bool isFavorite = !comic.IsExternal && FavoriteModel.Instance.Contains(comic.Id);
         SetIsFavorite(isFavorite, false);
+    }
+
+    private List<BaseMenuFlyoutItemModel> CreateImageFileOperationsMenuItems(int index, string imagePath, IImageSource imageSource)
+    {
+        List<BaseMenuFlyoutItemModel> fileOperationItems = [];
+
+        fileOperationItems.Add(new SimpleMenuFlyoutItemModel()
+        {
+            Text = StringResourceProvider.Instance.Open,
+            IsEnabled = !string.IsNullOrEmpty(imagePath),
+            Click = () =>
+            {
+                CoroutineUtils.Run(async () =>
+                {
+                    OperationResult err = await ThirdPartyLauncher.OpenFile(imagePath);
+                    err.ShowErrorMessage(_actionHandler);
+                });
+            },
+        });
+
+        fileOperationItems.Add(new SimpleMenuFlyoutItemModel()
+        {
+            Text = StringResourceProvider.Instance.OpenWith,
+            IsEnabled = !string.IsNullOrEmpty(imagePath),
+            Click = () =>
+            {
+                int windowId = -1;
+                if (_actionHandler.TryGetComponent(out IMainWindowComponent? mainWindowCom))
+                {
+                    windowId = mainWindowCom.WindowId;
+                }
+
+                CoroutineUtils.Run(async () =>
+                {
+                    OperationResult err = await ThirdPartyLauncher.OpenFileWithDialog(imagePath, windowId);
+                    err.ShowErrorMessage(_actionHandler);
+                });
+            },
+        });
+
+        fileOperationItems.Add(new SimpleMenuFlyoutItemModel()
+        {
+            Text = StringResourceProvider.Instance.Copy,
+            Click = () =>
+            {
+                CoroutineUtils.Run(async () =>
+                {
+                    async Task<OperationResult> CopyImageFileAsync()
+                    {
+                        if (!string.IsNullOrEmpty(imagePath))
+                        {
+                            return await ClipboardUtils.SetFile(imagePath);
+                        }
+
+                        OperationResult<ImageMeta> metaResult = await ImageLoader.LoadImageMeta(imageSource, new());
+                        string? format = metaResult.IsSuccessful ? metaResult.Result.Format : null;
+                        string extension = format?.ToLowerInvariant() switch
+                        {
+                            "jpeg" or "jpg" => ".jpg",
+                            "png" => ".png",
+                            "bmp" => ".bmp",
+                            "gif" => ".gif",
+                            "tiff" => ".tiff",
+                            "heif" or "heic" => ".heic",
+                            "webp" => ".webp",
+                            _ => string.Empty,
+                        };
+
+                        using IImageConnection? connection = await imageSource.Open();
+                        if (connection is null)
+                        {
+                            return OperationResultExt.Failure(nameof(CreateImageFileOperationsMenuItems), "Failed to open image connection.");
+                        }
+
+                        using Stream? stream = await connection.OpenImageStream();
+                        if (stream is null)
+                        {
+                            return OperationResultExt.Failure(nameof(CreateImageFileOperationsMenuItems), "Failed to open image stream.");
+                        }
+
+                        return await ClipboardUtils.SetFile(stream, $"{index + 1}{extension}");
+                    }
+
+                    OperationResult err = await CopyImageFileAsync();
+                    err.ShowErrorMessage(_actionHandler);
+                });
+            },
+        });
+
+        fileOperationItems.Add(new SimpleMenuFlyoutItemModel()
+        {
+            Text = StringResourceProvider.Instance.Delete,
+            IsEnabled = !string.IsNullOrEmpty(imagePath),
+            Click = () =>
+            {
+                CoroutineUtils.Run(async () =>
+                {
+                    string promptContent = StringResourceProvider.Instance.DeleteFilesPrompt
+                        .Replace("$files", imagePath);
+                    DialogOptions options = new DialogOptions.Builder()
+                        .SetTitle(StringResourceProvider.Instance.Warning)
+                        .SetContent(promptContent)
+                        .SetPrimaryButtonText(StringResourceProvider.Instance.Delete)
+                        .SetCloseButtonText(StringResourceProvider.Instance.Cancel)
+                        .Build();
+
+                    int windowId = -1;
+                    if (_actionHandler.TryGetComponent(out IMainWindowComponent? mainWindowCom))
+                    {
+                        windowId = mainWindowCom.WindowId;
+                    }
+
+                    DialogResult result = await DialogUtils.EnqueueDialogAsync(windowId, options);
+                    if (result != DialogResult.Primary)
+                    {
+                        return;
+                    }
+
+                    OperationResult err;
+                    try
+                    {
+                        File.Delete(imagePath);
+                        err = OperationResultExt.Success();
+                    }
+                    catch (Exception ex)
+                    {
+                        err = OperationResultExt.Failure(nameof(CreateImageFileOperationsMenuItems), ex);
+                    }
+
+                    err.ShowErrorMessage(_actionHandler);
+
+                    if (err.IsSuccessful)
+                    {
+                        Playback.Refresh();
+                    }
+                });
+            },
+        });
+
+        return fileOperationItems;
     }
 
     //

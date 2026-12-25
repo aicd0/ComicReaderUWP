@@ -15,6 +15,7 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
     private const int IMAGE_META_VERSION = 2;
 
     private static ImageCacheDatabase? sDatabase = null;
+    private static readonly ITaskDispatcher sValidationDispatcher = TaskDispatcher.Factory.NewQueue("ImageValidationQueue");
 
     internal static void InjectDatabase(ImageCacheDatabase database)
     {
@@ -336,7 +337,7 @@ public sealed partial class ImageLoaderContext(IImageSource source) : IDisposabl
             _referenceCount++;
         }
 
-        TaskDispatcher.DefaultThreadPool.SubmitAsync(async () =>
+        sValidationDispatcher.SubmitAsync(async () =>
         {
             try
             {

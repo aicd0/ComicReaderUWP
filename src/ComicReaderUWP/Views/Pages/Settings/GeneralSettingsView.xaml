@@ -36,6 +36,10 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="8" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="8" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="8" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock
                 Grid.Row="0"
@@ -48,7 +52,7 @@
                 Grid.Column="2"
                 DisplayMemberPath="Name"
                 ItemsSource="{x:Bind ViewModel.CloseLastTabBehaviors, Mode=OneWay}"
-                SelectedIndex="{x:Bind ViewModel.CloseLastTabBehaviorIndex, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.CloseLastTabBehaviorIndex, Mode=TwoWay}"
                 SelectionChanged="CloseLastTabBehaviorBehaviorComboBox_SelectionChanged" />
             <TextBlock
                 Grid.Row="2"
@@ -61,7 +65,7 @@
                 Grid.Column="2"
                 DisplayMemberPath="Name"
                 ItemsSource="{x:Bind ViewModel.OpenComicDefaultBehaviors, Mode=OneWay}"
-                SelectedIndex="{x:Bind ViewModel.OpenComicDefaultBehaviorIndex, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.OpenComicDefaultBehaviorIndex, Mode=TwoWay}"
                 SelectionChanged="OpenComicDefaultBehaviorComboBox_SelectionChanged" />
             <TextBlock
                 Grid.Row="4"
@@ -74,8 +78,34 @@
                 Grid.Column="2"
                 DisplayMemberPath="Name"
                 ItemsSource="{x:Bind ViewModel.OpenCollectionDefaultBehaviors, Mode=OneWay}"
-                SelectedIndex="{x:Bind ViewModel.OpenCollectionDefaultBehaviorIndex, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.OpenCollectionDefaultBehaviorIndex, Mode=TwoWay}"
                 SelectionChanged="OpenCollectionDefaultBehaviorComboBox_SelectionChanged" />
+            <TextBlock
+                Grid.Row="6"
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Text="{x:Bind StringResource.DefaultReleaseDateFormat}"
+                TextWrapping="Wrap" />
+            <ComboBox
+                Grid.Row="6"
+                Grid.Column="2"
+                DisplayMemberPath="Name"
+                ItemsSource="{x:Bind ViewModel.DefaultReleaseDateFormats, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.DefaultReleaseDateFormatIndex, Mode=TwoWay}"
+                SelectionChanged="DefaultReleaseDateFormatComboBox_SelectionChanged" />
+            <TextBlock
+                Grid.Row="8"
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Text="{x:Bind StringResource.DefaultLinks}"
+                TextWrapping="Wrap" />
+            <Button
+                Grid.Row="8"
+                Grid.Column="2"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Click="EditDefaultLinksButton_Click"
+                Content="{x:Bind StringResource.Edit}" />
         </Grid>
         <CheckBox
             Margin="0,16,0,0"

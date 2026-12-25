@@ -1,16 +1,15 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
 using ComicReaderUWP.Common.Misc;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Database.SqlHelpers;
+using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Data.Models.TagInfo;
 using ComicReaderUWP.Data.Tables;
-using ComicReaderUWP.ViewModels;
 
 namespace ComicReaderUWP.Views.Dialogs.EditTagCategory;
 
@@ -24,11 +23,8 @@ internal partial class EditTagCateogoryDialogViewModel : INotifyPropertyChanged
         get => _title;
         set
         {
-            if (_title != value)
-            {
-                _title = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
-            }
+            _title = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
         }
     }
 
@@ -38,11 +34,8 @@ internal partial class EditTagCateogoryDialogViewModel : INotifyPropertyChanged
         get => _name;
         set
         {
-            if (_name != value)
-            {
-                _name = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
-            }
+            _name = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
         }
     }
 
@@ -52,11 +45,8 @@ internal partial class EditTagCateogoryDialogViewModel : INotifyPropertyChanged
         get => _saveEnabled;
         set
         {
-            if (_saveEnabled != value)
-            {
-                _saveEnabled = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SaveEnabled)));
-            }
+            _saveEnabled = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SaveEnabled)));
         }
     }
 
@@ -66,15 +56,21 @@ internal partial class EditTagCateogoryDialogViewModel : INotifyPropertyChanged
         get => _overwriteWarning;
         set
         {
-            if (_overwriteWarning != value)
-            {
-                _overwriteWarning = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OverwriteWarning)));
-            }
+            _overwriteWarning = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OverwriteWarning)));
         }
     }
 
-    public ObservableCollection<LinkItemViewModel> Links { get; } = [];
+    private LinksModel _links = new();
+    public LinksModel Links
+    {
+        get => _links;
+        set
+        {
+            _links = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Links)));
+        }
+    }
 
     private string _oldName = string.Empty;
     private bool _isNameValid = false;
@@ -127,7 +123,7 @@ internal partial class EditTagCateogoryDialogViewModel : INotifyPropertyChanged
 
             if (_tagCategoryInfoModel != null)
             {
-                _tagCategoryInfoModel.SetExt(TagCategoryInfoExt.LINKS, GetSerializedLinks());
+                _tagCategoryInfoModel.SetExt(TagCategoryInfoExt.LINKS, Links.Serialize());
                 await _tagCategoryInfoModel.FlushExt();
             }
         }));
@@ -163,45 +159,6 @@ internal partial class EditTagCateogoryDialogViewModel : INotifyPropertyChanged
 
     private void UpdateLinks(string json)
     {
-        var model = TagLinkModel.Parse(json);
-        foreach (TagLinkModel.LinkModel link in model.Links)
-        {
-            Links.Add(new()
-            {
-                IsPlaceholder = false,
-                Name = link.Name,
-                Link = link.Link,
-            });
-        }
-
-        Links.Add(new()
-        {
-            IsPlaceholder = true,
-        });
-    }
-
-    private string GetSerializedLinks()
-    {
-        TagLinkModel model = new();
-        foreach (LinkItemViewModel item in Links)
-        {
-            if (item.IsPlaceholder)
-            {
-                continue;
-            }
-
-            if (string.IsNullOrEmpty(item.Name) || string.IsNullOrEmpty(item.Link))
-            {
-                continue;
-            }
-
-            model.Links.Add(new()
-            {
-                Name = item.Name,
-                Link = item.Link,
-            });
-        }
-
-        return model.Serialize();
+        Links = LinksModel.Parse(json);
     }
 }

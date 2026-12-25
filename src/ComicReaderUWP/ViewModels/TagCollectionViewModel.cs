@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System.Collections.Generic;
@@ -10,10 +10,10 @@ using ComicReaderUWP.Common.Actions;
 using ComicReaderUWP.Common.Actions.Components;
 using ComicReaderUWP.Common.Actions.Providers;
 using ComicReaderUWP.Common.BaseUI;
-using ComicReaderUWP.Common.Expression;
 using ComicReaderUWP.Common.Localization;
 using ComicReaderUWP.Core.Common.Algorithm;
 using ComicReaderUWP.Core.Common.Utils;
+using ComicReaderUWP.Core.Expressions.Common;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Helpers.MenuFlyoutHelpers;
 using ComicReaderUWP.Helpers.Navigation;
@@ -126,7 +126,9 @@ internal partial class TagCollectionViewModel(string name) : BaseViewModel, INot
         {
             Text = StringResourceProvider.Instance.Links,
             Icon = new FontIconSource() { Glyph = "\uE71B" },
-            Items = await MenuFlyoutItemsCreator.CreateTagLinkMenuItems(tagCategory, tag, actionHandler),
+            Items = await MenuFlyoutItemsCreator.CreateTagLinkMenuItems(
+                tagCategory, tag, actionHandler,
+                comic: comic),
         });
 
         items.Add(new SimpleMenuFlyoutItemModel()

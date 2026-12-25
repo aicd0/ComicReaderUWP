@@ -79,7 +79,7 @@
                 SizeChanged="BottomGrid_SizeChanged">
                 <Rectangle Height="1" Fill="{ThemeResource SidePaneBorderBrush}" />
                 <StackPanel
-                    Padding="8,0,8,12"
+                    Padding="8,0,8,8"
                     Background="{ThemeResource TitleBarBackground}"
                     Orientation="Vertical">
                     <Slider
@@ -102,7 +102,7 @@
                                 IsEnabled="{x:Bind ViewModel.IsPlaybackPreviousEnabled, Mode=OneWay}"
                                 Style="{StaticResource ReaderPlaybackControlButtonStyle}">
                                 <Button.Content>
-                                    <FontIcon FontSize="14" Glyph="&#xE892;" />
+                                    <FontIcon FontSize="{ThemeResource NavigationBarIconFontSize}" Glyph="&#xE892;" />
                                 </Button.Content>
                             </Button>
                             <Button
@@ -112,7 +112,7 @@
                                 IsEnabled="{x:Bind ViewModel.IsAutoPlayEnabled, Mode=OneWay}"
                                 Style="{StaticResource ReaderPlaybackControlButtonStyle}">
                                 <Button.Content>
-                                    <FontIcon FontSize="14" Glyph="{x:Bind ViewModel.PlayOrPauseButtonGlyph, Mode=OneWay}" />
+                                    <FontIcon FontSize="{ThemeResource NavigationBarIconFontSize}" Glyph="{x:Bind ViewModel.PlayOrPauseButtonGlyph, Mode=OneWay}" />
                                 </Button.Content>
                             </Button>
                             <Button
@@ -122,7 +122,7 @@
                                 IsEnabled="{x:Bind ViewModel.IsPlaybackNextEnabled, Mode=OneWay}"
                                 Style="{StaticResource ReaderPlaybackControlButtonStyle}">
                                 <Button.Content>
-                                    <FontIcon FontSize="14" Glyph="&#xE893;" />
+                                    <FontIcon FontSize="{ThemeResource NavigationBarIconFontSize}" Glyph="&#xE893;" />
                                 </Button.Content>
                             </Button>
                             <Button
@@ -130,7 +130,7 @@
                                 Style="{StaticResource ReaderPlaybackControlButtonStyle}"
                                 ToolTipService.ToolTip="{x:Bind StringResource.ReadingList}">
                                 <Button.Content>
-                                    <FontIcon FontSize="16" Glyph="&#xE7BC;" />
+                                    <FontIcon FontSize="{ThemeResource NavigationBarIconFontSize}" Glyph="&#xE7BC;" />
                                 </Button.Content>
                             </Button>
                             <Button
@@ -138,7 +138,7 @@
                                 Style="{StaticResource ReaderPlaybackControlButtonStyle}"
                                 ToolTipService.ToolTip="{x:Bind StringResource.More}">
                                 <Button.Content>
-                                    <FontIcon FontSize="14" Glyph="&#xE712;" />
+                                    <FontIcon FontSize="{ThemeResource NavigationBarIconFontSize}" Glyph="&#xE712;" />
                                 </Button.Content>
                             </Button>
                         </StackPanel>
@@ -151,15 +151,16 @@
                                 Padding="4,0"
                                 Background="Transparent"
                                 Orientation="Horizontal"
-                                PointerWheelChanged="Zooming_PointerWheelChanged">
+                                PointerWheelChanged="Zooming_PointerWheelChanged"
+                                Tapped="Zooming_Tapped">
                                 <TextBlock
-                                    Margin="0,0,2,2"
+                                    Margin="0,0,4,2"
                                     VerticalAlignment="Center"
                                     FontSize="14"
                                     Text="{x:Bind ViewModel.Zooming, Mode=OneWay}" />
                                 <FontIcon
                                     VerticalAlignment="Center"
-                                    FontSize="14"
+                                    FontSize="{ThemeResource NavigationBarIconFontSize}"
                                     Foreground="{ThemeResource AppSecondaryText}"
                                     Glyph="&#xEC8F;" />
                             </StackPanel>
@@ -168,15 +169,16 @@
                                 Padding="4,0"
                                 Background="Transparent"
                                 Orientation="Horizontal"
-                                PointerWheelChanged="PageIndicator_PointerWheelChanged">
+                                PointerWheelChanged="PageIndicator_PointerWheelChanged"
+                                Tapped="PageIndicator_Tapped">
                                 <TextBlock
-                                    Margin="0,0,2,2"
+                                    Margin="0,0,4,2"
                                     VerticalAlignment="Center"
                                     FontSize="14"
                                     Text="{x:Bind ViewModel.PrimaryPageIndicatorText, Mode=OneWay}" />
                                 <FontIcon
                                     VerticalAlignment="Center"
-                                    FontSize="14"
+                                    FontSize="{ThemeResource NavigationBarIconFontSize}"
                                     Foreground="{ThemeResource AppSecondaryText}"
                                     Glyph="&#xEC8F;" />
                             </StackPanel>
@@ -192,7 +194,7 @@
                                 Style="{StaticResource ReaderPlaybackControlButtonStyle}"
                                 ToolTipService.ToolTip="{x:Bind ViewModel.PinButtonText, Mode=OneWay}">
                                 <Button.Content>
-                                    <FontIcon FontSize="14" Glyph="{x:Bind ViewModel.PinButtonGlyph, Mode=OneWay}" />
+                                    <FontIcon FontSize="{ThemeResource NavigationBarIconFontSize}" Glyph="{x:Bind ViewModel.PinButtonGlyph, Mode=OneWay}" />
                                 </Button.Content>
                             </Button>
                             <Button
@@ -201,7 +203,7 @@
                                 Click="FullscreenButton_Click"
                                 Style="{StaticResource ReaderPlaybackControlButtonStyle}">
                                 <Button.Content>
-                                    <FontIcon FontSize="14" Glyph="{x:Bind ViewModel.FullscreenButtonGlyph, Mode=OneWay}" />
+                                    <FontIcon FontSize="{ThemeResource NavigationBarIconFontSize}" Glyph="{x:Bind ViewModel.FullscreenButtonGlyph, Mode=OneWay}" />
                                 </Button.Content>
                             </Button>
                         </StackPanel>

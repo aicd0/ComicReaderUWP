@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System.Collections.Generic;
@@ -6,14 +6,14 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
-using ComicReaderUWP.Common.Expression;
-using ComicReaderUWP.Common.Expression.Filter;
-using ComicReaderUWP.Common.Expression.Filter.Sql;
 using ComicReaderUWP.Common.Localization;
 using ComicReaderUWP.Core.Common.DebugTools;
 using ComicReaderUWP.Core.Common.Lifecycle;
 using ComicReaderUWP.Core.Common.Utils;
 using ComicReaderUWP.Core.Database.SqlHelpers;
+using ComicReaderUWP.Core.Expressions.Common;
+using ComicReaderUWP.Core.Expressions.Filter;
+using ComicReaderUWP.Core.Expressions.Filter.Sql;
 using ComicReaderUWP.Data.Models.Comic;
 using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Data.Tables;

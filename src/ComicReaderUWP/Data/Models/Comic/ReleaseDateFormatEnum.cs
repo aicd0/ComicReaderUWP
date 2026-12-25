@@ -5,11 +5,13 @@ using System;
 using System.Globalization;
 
 using ComicReaderUWP.Core.Common.AppEnvironment;
+using ComicReaderUWP.Data.Models.Misc;
 
 namespace ComicReaderUWP.Data.Models.Comic;
 
 internal enum ReleaseDateFormatEnum
 {
+    Default,
     Short,
     Long,
     Year,
@@ -21,14 +23,14 @@ internal static class ReleaseDateFormatEnumExt
     public const string RELEASE_DATE_FORMAT_LONG = "Long";
     public const string RELEASE_DATE_FORMAT_YEAR = "Year";
 
-    public static string ReleaseDateFormatToString(ReleaseDateFormatEnum value)
+    public static string? ReleaseDateFormatToString(ReleaseDateFormatEnum value)
     {
         return value switch
         {
             ReleaseDateFormatEnum.Short => RELEASE_DATE_FORMAT_SHORT,
             ReleaseDateFormatEnum.Long => RELEASE_DATE_FORMAT_LONG,
             ReleaseDateFormatEnum.Year => RELEASE_DATE_FORMAT_YEAR,
-            _ => RELEASE_DATE_FORMAT_SHORT,
+            _ => null,
         };
     }
 
@@ -39,12 +41,17 @@ internal static class ReleaseDateFormatEnumExt
             RELEASE_DATE_FORMAT_SHORT => ReleaseDateFormatEnum.Short,
             RELEASE_DATE_FORMAT_LONG => ReleaseDateFormatEnum.Long,
             RELEASE_DATE_FORMAT_YEAR => ReleaseDateFormatEnum.Year,
-            _ => ReleaseDateFormatEnum.Short,
+            _ => ReleaseDateFormatEnum.Default,
         };
     }
 
     public static string Format(DateTime date, ReleaseDateFormatEnum value)
     {
+        if (value == ReleaseDateFormatEnum.Default)
+        {
+            value = AppSettingsModel.DefaultReleaseDateFormat;
+        }
+
         CultureInfo culture = EnvironmentProvider.Instance.GetCurrentAppLanguageInfo();
         return value switch
         {

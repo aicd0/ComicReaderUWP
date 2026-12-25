@@ -1,20 +1,17 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 using ComicReaderUWP.Common.Misc;
 using ComicReaderUWP.Core.Common.Utils;
+using ComicReaderUWP.Data.Models.Misc;
 using ComicReaderUWP.Data.Models.TagInfo;
-using ComicReaderUWP.ViewModels;
 
 namespace ComicReaderUWP.Views.Dialogs.EditTag;
 
 internal partial class EditTagDialogViewModel : INotifyPropertyChanged
 {
-    private const string TAG = nameof(EditTagDialogViewModel);
-
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private string _title = string.Empty;
@@ -23,11 +20,8 @@ internal partial class EditTagDialogViewModel : INotifyPropertyChanged
         get => _title;
         set
         {
-            if (_title != value)
-            {
-                _title = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
-            }
+            _title = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
         }
     }
 
@@ -37,11 +31,8 @@ internal partial class EditTagDialogViewModel : INotifyPropertyChanged
         get => _tagCategoryName;
         set
         {
-            if (_tagCategoryName != value)
-            {
-                _tagCategoryName = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TagCategoryName)));
-            }
+            _tagCategoryName = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TagCategoryName)));
         }
     }
 
@@ -51,11 +42,8 @@ internal partial class EditTagDialogViewModel : INotifyPropertyChanged
         get => _tagName;
         set
         {
-            if (_tagName != value)
-            {
-                _tagName = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TagName)));
-            }
+            _tagName = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TagName)));
         }
     }
 
@@ -65,11 +53,8 @@ internal partial class EditTagDialogViewModel : INotifyPropertyChanged
         get => _description;
         set
         {
-            if (_description != value)
-            {
-                _description = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Description)));
-            }
+            _description = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Description)));
         }
     }
 
@@ -79,11 +64,8 @@ internal partial class EditTagDialogViewModel : INotifyPropertyChanged
         get => _saveEnabled;
         set
         {
-            if (_saveEnabled != value)
-            {
-                _saveEnabled = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SaveEnabled)));
-            }
+            _saveEnabled = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SaveEnabled)));
         }
     }
 
@@ -93,15 +75,21 @@ internal partial class EditTagDialogViewModel : INotifyPropertyChanged
         get => _overwriteWarning;
         set
         {
-            if (_overwriteWarning != value)
-            {
-                _overwriteWarning = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OverwriteWarning)));
-            }
+            _overwriteWarning = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OverwriteWarning)));
         }
     }
 
-    public ObservableCollection<LinkItemViewModel> Links { get; } = [];
+    private LinksModel _links = new();
+    public LinksModel Links
+    {
+        get => _links;
+        set
+        {
+            _links = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Links)));
+        }
+    }
 
     private string _oldTagCategoryName = string.Empty;
     private string _oldTagName = string.Empty;
@@ -176,7 +164,7 @@ internal partial class EditTagDialogViewModel : INotifyPropertyChanged
             if (_tagInfoModel != null)
             {
                 _tagInfoModel.SetExt(TagInfoExt.DESCRIPTION, _description);
-                _tagInfoModel.SetExt(TagInfoExt.LINKS, GetSerializedLinks());
+                _tagInfoModel.SetExt(TagInfoExt.LINKS, Links.Serialize());
                 await _tagInfoModel.FlushExt();
             }
         }));
@@ -195,45 +183,6 @@ internal partial class EditTagDialogViewModel : INotifyPropertyChanged
 
     private void UpdateLinks(string json)
     {
-        var model = TagLinkModel.Parse(json);
-        foreach (TagLinkModel.LinkModel link in model.Links)
-        {
-            Links.Add(new()
-            {
-                IsPlaceholder = false,
-                Name = link.Name,
-                Link = link.Link,
-            });
-        }
-
-        Links.Add(new()
-        {
-            IsPlaceholder = true,
-        });
-    }
-
-    private string GetSerializedLinks()
-    {
-        TagLinkModel model = new();
-        foreach (LinkItemViewModel item in Links)
-        {
-            if (item.IsPlaceholder)
-            {
-                continue;
-            }
-
-            if (string.IsNullOrEmpty(item.Name) || string.IsNullOrEmpty(item.Link))
-            {
-                continue;
-            }
-
-            model.Links.Add(new()
-            {
-                Name = item.Name,
-                Link = item.Link,
-            });
-        }
-
-        return model.Serialize();
+        Links = LinksModel.Parse(json);
     }
 }

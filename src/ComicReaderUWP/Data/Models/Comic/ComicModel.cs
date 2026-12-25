@@ -1,4 +1,4 @@
-﻿// Copyright (c) aicd0. All rights reserved.
+// Copyright (c) aicd0. All rights reserved.
 // Licensed under the MIT License.
 
 using System;
@@ -24,7 +24,6 @@ using ComicReaderUWP.Core.Database.SqlHelpers;
 using ComicReaderUWP.Data.Database;
 using ComicReaderUWP.Data.Models.Favorite;
 using ComicReaderUWP.Data.Models.Misc;
-using ComicReaderUWP.Data.Models.TagInfo;
 using ComicReaderUWP.Data.Tables;
 using ComicReaderUWP.SDK.Models;
 
@@ -1326,13 +1325,13 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
             Dictionary<string, string> links = [];
 
             string? linkJson = GetExt(ComicExt.LINKS);
-            var linkModel = TagLinkModel.Parse(linkJson);
+            var linkModel = LinksModel.Parse(linkJson);
             if (linkModel is null)
             {
                 return links;
             }
 
-            foreach (TagLinkModel.LinkModel item in linkModel.Links)
+            foreach (LinksModel.LinkModel item in linkModel.Links)
             {
                 links[item.Name] = item.Link;
             }
@@ -1378,7 +1377,7 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
 
     Task SDK.Plugins.Comic.IComicModel.SetLinks(IEnumerable<KeyValuePair<string, string>> links)
     {
-        List<TagLinkModel.LinkModel> linkModels = [];
+        List<LinksModel.LinkModel> linkModels = [];
         foreach (KeyValuePair<string, string> item in links)
         {
             linkModels.Add(new()
@@ -1388,7 +1387,7 @@ internal sealed partial class ComicModel : IEquatable<ComicModel>, SDK.Plugins.C
             });
         }
 
-        TagLinkModel linkModel = new()
+        LinksModel linkModel = new()
         {
             Links = linkModels,
         };
